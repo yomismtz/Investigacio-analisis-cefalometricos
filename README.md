@@ -1,6 +1,6 @@
-# Yornis · Análisis cefalométrico
+# # YOM DENTAL
 
-Repositorio dedicado exclusivamente al módulo de **análisis cefalométrico lateral** de Yornis.
+Repositorio dedicado exclusivamente al módulo de **análisis cefalométrico lateral** de YOM DENTAL.
 
 ## Alcance
 
