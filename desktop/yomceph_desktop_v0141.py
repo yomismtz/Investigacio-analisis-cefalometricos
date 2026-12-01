@@ -13,7 +13,7 @@ def main():
     if mode=='individual':
         import yomceph_desktop_v130_classic as classic
         app=classic.YomCephClassic()
-        try:app.title(f'YomCeph Desktop · v{APP_VERSION} · Individual')
+        try:app.title(f'YOM DENTAL · v{APP_VERSION} · Individual')
         except Exception:pass
         app.mainloop()
     elif mode=='research':
@@ -25,6 +25,6 @@ def main():
         research_stability_ui_core_v0141.install(research_ui.ResearchWorkspace,research_ui.ScrollChecks)
         research_stability_ui_perf_v0141.install(research_ui.ResearchWorkspace)
         research_stability_export_ui_v0141.install(research_ui.ResearchWorkspace)
-        app=research_ui.ResearchWorkspace(lang);app.title(f'YomCeph Desktop · v{APP_VERSION}');app.mainloop()
+        app=research_ui.ResearchWorkspace(lang);app.title(f'YOM DENTAL · v{APP_VERSION}');app.mainloop()
 
 if __name__=='__main__':main()
