@@ -309,6 +309,25 @@ def install_database() -> None:
         attach_image_with_calibration_reset._yornis_image_calibration_reset_v0164 = True
         ResearchDB.attach_image = attach_image_with_calibration_reset
 
+    # The structured research database must also reject a trace without a
+    # positive calibration for the currently attached radiograph. Its save
+    # method persists this value per case/image revision.
+    current_save_trace = ResearchDB.save_trace
+    if not getattr(current_save_trace, "_yomdental_trace_calibration_required_v0164", False):
+        def save_trace_with_required_calibration(
+            self, case_id, protocol_version, points, results, selected_measurements, mm_per_px=None
+        ):
+            if not _positive_finite(mm_per_px):
+                raise ValueError(
+                    "No se puede guardar el trazado: calibre individualmente esta radiografía "
+                    "con dos puntos de referencia y la distancia real en milímetros."
+                )
+            return current_save_trace(
+                self, case_id, protocol_version, points, results, selected_measurements, mm_per_px
+            )
+        save_trace_with_required_calibration._yomdental_trace_calibration_required_v0164 = True
+        ResearchDB.save_trace = save_trace_with_required_calibration
+
     # Some older hardening layers replace latest_results after the core DB
     # implementation. Apply a final, SQL-backed image/revision filter after
     # those wrappers so a historical row can never reappear as current.
