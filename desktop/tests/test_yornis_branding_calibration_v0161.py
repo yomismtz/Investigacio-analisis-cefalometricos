@@ -24,17 +24,17 @@ icon = "yomceph_logo.png"
 '''
         updated = rebrand_classic_source(source)
         self.assertIn("class YomCephClassic:", updated)
-        self.assertIn('"YORNIS"', updated)
-        self.assertIn('"Yornis Desktop"', updated)
+        self.assertIn('"YOM DENTAL"', updated)
+        self.assertIn('"YOM DENTAL Desktop"', updated)
         self.assertIn('"Calibrar radiografía"', updated)
-        self.assertIn('"yornis_logo.png"', updated)
+        self.assertIn('"yom_dental_logo.png"', updated)
         self.assertNotIn('"YOMCEPH"', updated)
         self.assertNotIn('"YomCeph Desktop"', updated)
 
     def test_interpolated_brand_text_is_rewritten(self):
         source = 'title = f"YomCeph Desktop · v{version}"'
         updated = rebrand_classic_source(source)
-        self.assertIn('Yornis Desktop', updated)
+        self.assertIn('YOM DENTAL Desktop', updated)
         self.assertNotIn('YomCeph', updated)
 
     def test_calibration_dialog_explains_known_distance_and_two_clicks(self):
@@ -42,7 +42,7 @@ icon = "yomceph_logo.png"
             "Calibrar mm",
             "Distancia real entre puntos",
         )
-        self.assertEqual(title, "Calibrar radiografía · Yornis")
+        self.assertEqual(title, "Calibrar radiografía · YOM DENTAL")
         self.assertIn("distancia REAL en milímetros", prompt)
         self.assertIn("Punto calibración 1", prompt)
         self.assertIn("Punto calibración 2", prompt)
@@ -59,7 +59,7 @@ icon = "yomceph_logo.png"
         source = "class YomCephClassic: pass\nlabel = 'YOMCEPH'";
         updated = rebrand_classic_source(source)
         self.assertIn("class YomCephClassic", updated)
-        self.assertIn("'YORNIS'", updated)
+        self.assertIn("'YOM DENTAL'", updated)
 
 
 if __name__ == "__main__":
