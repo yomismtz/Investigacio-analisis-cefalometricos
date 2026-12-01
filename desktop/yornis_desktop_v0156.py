@@ -19,7 +19,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("Yornis · Yom Dental Análisis")
+        self.title("YOM DENTAL · Yom Dental Análisis")
         self.geometry("920x720")
         self.minsize(860, 660)
         self.resizable(True, True)
@@ -51,7 +51,7 @@ class Launcher(previous.Launcher):
 
         brand = ttk.Frame(header)
         brand.pack(side="left", fill="x", expand=True)
-        self.title_lbl = ttk.Label(brand, text="Yornis", style="Title.TLabel")
+        self.title_lbl = ttk.Label(brand, text="YOM DENTAL", style="Title.TLabel")
         self.title_lbl.pack(anchor="w")
         self.ver_lbl = ttk.Label(brand, text=f"Yom Dental Análisis · v{APP_VERSION}", style="Caption.TLabel")
         self.ver_lbl.pack(anchor="w", pady=(3, 0))
@@ -135,7 +135,7 @@ class Launcher(previous.Launcher):
         if not hasattr(self, "question_sub"):
             return previous.Launcher.refresh_text(self)
         tr = self.tr
-        self.title_lbl.configure(text="Yornis")
+        self.title_lbl.configure(text="YOM DENTAL")
         self.ver_lbl.configure(text=f"Yom Dental Análisis · v{APP_VERSION}")
         self.question.configure(text=tr("¿Qué vamos a hacer hoy?", "What are we doing today?"))
         self.question_sub.configure(text=tr(
@@ -156,8 +156,8 @@ class Launcher(previous.Launcher):
         self.res_btn.configure(text=tr("Abrir modo investigación  →", "Open research mode  →"))
         self.theme_prompt.configure(text=tr("Tema inspirado en aves", "Bird-inspired theme"))
         self.note.configure(text=tr(
-            "Uso educativo e investigación. Las referencias históricas o de muestra no equivalen por sí solas a diagnóstico; Yornis muestra edad/sexo cuando la evidencia es compatible y evita interpolar valores no publicados.",
-            "Educational and research use. Historical or sample references are not diagnoses by themselves; Yornis shows age/sex when compatible evidence exists and avoids interpolating unpublished values.",
+            "Uso educativo e investigación. Las referencias históricas o de muestra no equivalen por sí solas a diagnóstico; YOM DENTAL muestra edad/sexo cuando la evidencia es compatible y evita interpolar valores no publicados.",
+            "Educational and research use. Historical or sample references are not diagnoses by themselves; YOM DENTAL shows age/sex when compatible evidence exists and avoids interpolating unpublished values.",
         ))
 
 
@@ -191,7 +191,7 @@ def research_app(lang):
     previous.evidence.install()
 
     app = research_ui.ResearchWorkspace(lang)
-    app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Investigación")
+    app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Investigación")
     previous.legacy.display.apply_display_quality(app, launcher=False)
     quality.apply_window(app, context="research")
     reference_help.attach_help_button(app)
@@ -219,7 +219,7 @@ def main():
         calibration_gate.install_individual(classic.YomCephClassic)
         previous.evidence.install()
         app = classic.YomCephClassic()
-        app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Individual")
+        app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Individual")
         previous.legacy.display.apply_display_quality(app, launcher=False)
         quality.apply_window(app, context="individual")
         reference_help.attach_help_button(app)
