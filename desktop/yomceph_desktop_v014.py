@@ -53,7 +53,7 @@ class Launcher(tk.Tk):
         super().__init__()
         self.language = default_language()
         self.choice = None
-        self.title("YomCeph Desktop")
+        self.title("YOM DENTAL")
         self.geometry("780x570")
         self.resizable(False, False)
         self.configure(bg=PALETTE["lavender_050"])
@@ -85,7 +85,7 @@ class Launcher(tk.Tk):
             tk.Label(self.main, image=self.logo_photo, bg=PALETTE["lavender_050"]).pack(pady=(0, 4))
         except Exception:
             pass
-        self.title_lbl = ttk.Label(self.main, text="YomCeph Desktop", style="LaunchTitle.TLabel")
+        self.title_lbl = ttk.Label(self.main, text="YOM DENTAL", style="LaunchTitle.TLabel")
         self.title_lbl.pack()
         self.ver_lbl = ttk.Label(self.main, text=f"v{APP_VERSION}", style="LaunchSub.TLabel")
         self.ver_lbl.pack(pady=(0, 12))
@@ -118,8 +118,8 @@ class Launcher(tk.Tk):
         self.ind_btn.config(text=self.tr("CASO INDIVIDUAL\nTrazado y análisis cefalométrico", "INDIVIDUAL CASE\nCephalometric tracing and analysis"))
         self.res_btn.config(text=self.tr("INVESTIGACIÓN\nProtocolo, base de datos y hasta 1000 casos", "RESEARCH\nProtocol, database and up to 1000 cases"))
         self.note.config(text=self.tr(
-            "La versión Classic conserva el flujo visual de YomCeph 0.12.x. El modo Investigación añade protocolo versionado, selección exacta de resultados, trazado guiado, auditoría y exportación estadística.",
-            "Classic preserves the YomCeph 0.12.x visual workflow. Research mode adds versioned protocols, exact outcome selection, guided tracing, audit and statistical export.",
+            "La versión Classic conserva el flujo visual de YOM DENTAL. El modo Investigación añade protocolo versionado, selección exacta de resultados, trazado guiado, auditoría y exportación estadística.",
+            "Classic preserves the YOM DENTAL visual workflow. Research mode adds versioned protocols, exact outcome selection, guided tracing, audit and statistical export.",
         ))
 
     def finish(self, mode):
@@ -137,7 +137,7 @@ def main():
         import yomceph_desktop_v130_classic as classic
         app = classic.YomCephClassic()
         try:
-            app.title(f"YomCeph Desktop · v{APP_VERSION} · Individual")
+            app.title(f"YOM DENTAL · v{APP_VERSION} · Individual")
         except Exception:
             pass
         app.mainloop()
