@@ -82,13 +82,16 @@ def _requires_calibration(app) -> bool:
 
 
 def install_individual(classic_class) -> None:
-    """Require a fresh accepted calibration only when the selected measurements are linear."""
+    """Require a fresh accepted calibration for every loaded radiograph."""
     if getattr(classic_class, "_yornis_calibration_gate_v0164", False):
         return
 
     original_load = getattr(classic_class, "load_image_file", None)
     original_start = getattr(classic_class, "start_calibration", None)
     original_finish = getattr(classic_class, "finish_calibration", None)
+    original_calculate = getattr(classic_class, "calculate", None)
+    if not all(callable(method) for method in (original_load, original_start, original_finish, original_calculate)):
+        raise RuntimeError("YOM DENTAL calibration guard could not install: the active image/calibration/analysis methods are incomplete.")
 
     if callable(original_load):
         def load_image_file(self, *args, **kwargs):
@@ -106,23 +109,13 @@ def install_individual(classic_class) -> None:
             finally:
                 self._yornis_loading_image_v0164 = False
             # Some legacy loaders toggle their calibration-mode flag. Reassert
-            # a neutral state before deciding whether this selection needs mm/px.
+            # a neutral, blocked state and begin this image's own calibration.
             _set_calibration_mode(self, False)
             _set_classic_canvas_state(self, "disabled")
-            if _requires_calibration(self):
-                if callable(getattr(self, "start_calibration", None)):
-                    try:
-                        self.after_idle(self.start_calibration)
-                    except Exception:
-                        self.start_calibration()
-            else:
-                # Purely angular selections need no scale; permit guided tracing.
-                self.mm_per_px = None
-                _set_calibration_mode(self, False)
-                try:
-                    self.after_idle(lambda: _set_classic_canvas_state(self, "normal"))
-                except Exception:
-                    _set_classic_canvas_state(self, "normal")
+            try:
+                self.after_idle(self.start_calibration)
+            except Exception:
+                self.start_calibration()
             return result
         classic_class.load_image_file = load_image_file
 
@@ -173,7 +166,6 @@ def install_individual(classic_class) -> None:
             return result
         classic_class.start_calibration = start_calibration
 
-    original_calculate = getattr(classic_class, "calculate", None)
     if callable(original_calculate):
         def calculate(self, *args, **kwargs):
             if not (getattr(self, "_yomdental_image_calibrated_v0164", False) and _has_valid_scale(self)):
@@ -199,6 +191,7 @@ def install_individual(classic_class) -> None:
                 and _has_two_distinct_calibration_points(self)
             )
             if not ready:
+                self._yomdental_image_calibrated_v0164 = False
                 self.mm_per_px = None
                 _set_calibration_mode(self, False)
                 _set_classic_canvas_state(self, "disabled")
