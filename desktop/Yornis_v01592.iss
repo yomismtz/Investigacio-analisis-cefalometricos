@@ -1,4 +1,4 @@
-#define MyAppName "YOM Dental · Cefalometría"
+#define MyAppName "YOM DENTAL"
 #define MyAppVersion "0.16.8"
 #define MyAppExeName "YOM Dental Cefalometria.exe"
 #define MyAppPublisher "Yomira Salgado Martínez"
