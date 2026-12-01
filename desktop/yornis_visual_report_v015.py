@@ -46,7 +46,7 @@ def _page_chrome(theme):
         canvas.line(17 * mm, height - 13 * mm, width - 17 * mm, height - 13 * mm)
         canvas.setFont("Helvetica", 7)
         canvas.setFillColor(colors.HexColor("#666666"))
-        canvas.drawString(17 * mm, 9 * mm, "Yornis · Informe cefalométrico · Uso educativo y de investigación")
+        canvas.drawString(17 * mm, 9 * mm, "YOM DENTAL · Informe cefalométrico · Uso educativo y de investigación")
         canvas.drawRightString(width - 17 * mm, 9 * mm, f"Página {doc.page}")
         canvas.restoreState()
 
@@ -114,34 +114,34 @@ def export_case_pdf(db, case_id, path):
     border = colors.HexColor(theme.get("border", "#D8D0E2"))
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle(
-        "YornisReportTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        "YOMDentalReportTitle", parent=styles["Title"], fontName="Helvetica-Bold",
         fontSize=19, leading=23, textColor=accent, alignment=TA_LEFT, spaceAfter=5,
     )
     section_style = ParagraphStyle(
-        "YornisSection", parent=styles["Heading2"], fontSize=10, leading=13,
+        "YOMDentalSection", parent=styles["Heading2"], fontSize=10, leading=13,
         textColor=accent, spaceBefore=8, spaceAfter=5,
     )
     body_style = ParagraphStyle(
-        "YornisBody", parent=styles["BodyText"], fontSize=8, leading=11,
+        "YOMDentalBody", parent=styles["BodyText"], fontSize=8, leading=11,
         spaceAfter=2, wordWrap="CJK",
     )
     small_style = ParagraphStyle(
-        "YornisSmall", parent=body_style, fontSize=6.4, leading=8,
+        "YOMDentalSmall", parent=body_style, fontSize=6.4, leading=8,
     )
     cell_style = ParagraphStyle(
-        "YornisCell", parent=small_style, splitLongWords=1,
+        "YOMDentalCell", parent=small_style, splitLongWords=1,
     )
     header_style = ParagraphStyle(
-        "YornisHeader", parent=cell_style, textColor=colors.white,
+        "YOMDentalHeader", parent=cell_style, textColor=colors.white,
         fontName="Helvetica-Bold",
     )
     doc = SimpleDocTemplate(
         str(path), pagesize=A4, rightMargin=17*mm, leftMargin=17*mm,
-        topMargin=19*mm, bottomMargin=16*mm, title=f"Yornis · {case['study_code']}",
-        author="Yornis",
+        topMargin=19*mm, bottomMargin=16*mm, title=f"YOM DENTAL · {case['study_code']}",
+        author="YOM DENTAL",
     )
     story = [
-        Paragraph("Yornis · Informe cefalométrico", title_style),
+        Paragraph("YOM DENTAL · Informe cefalométrico", title_style),
         Paragraph(_safe_text(study["title"]), section_style),
         Paragraph(
             f"Caso: {_safe_text(case['study_code'])}  ·  Protocolo: v{protocol_version}  ·  "
@@ -175,7 +175,7 @@ def export_case_pdf(db, case_id, path):
     ]))
     story += [meta, Spacer(1, 7)]
 
-    with tempfile.TemporaryDirectory(prefix="yornis_report_") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="yom_dental_report_") as temp_dir:
         temp = Path(temp_dir)
         image_path = Path(case["image_path"]) if case["image_path"] else None
         if image_path and image_path.is_file():
@@ -296,7 +296,7 @@ def export_case_pdf(db, case_id, path):
         doc.build(story, onFirstPage=_page_chrome(theme), onLaterPages=_page_chrome(theme))
 
     db.audit(
-        case["study_id"], "export_case_pdf_yornis", case_id=case_id,
+        case["study_id"], "export_case_pdf_yom_dental", case_id=case_id,
         target=str(path), protocol_version=protocol_version,
         result_count=len(results), landmark_count=len(points),
     )
