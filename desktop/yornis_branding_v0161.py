@@ -27,7 +27,7 @@ def rebrand_classic_source(source: str) -> str:
             value = _BRAND_RE.sub(_brand_case, token.string)
             value = re.sub(r"(?i)\bcalibrar\s+mm\b", "Calibrar radiografía", value)
             value = re.sub(r"(?i)\bcalibrate\s+mm\b", "Calibrate radiograph", value)
-            value = re.sub(r"(?i)yornis_logo\.png", "yom_dental_logo.png", value)
+            value = re.sub(r"(?i)(?:yornis|yomceph)_logo\.png", "yom_dental_logo.png", value)
             token = token._replace(string=value)
         rewritten.append(token)
     return tokenize.untokenize(rewritten)
