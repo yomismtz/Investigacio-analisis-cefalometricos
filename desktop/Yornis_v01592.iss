@@ -1,6 +1,6 @@
 #define MyAppName "YOM DENTAL"
 #define MyAppVersion "0.16.8"
-#define MyAppExeName "YOM Dental Cefalometria.exe"
+#define MyAppExeName "YOM DENTAL.exe"
 #define MyAppPublisher "Yomira Salgado Martínez"
 #define MyAppURL "https://yomismtz.github.io/Investigacio-analisis-cefalometricos/"
 #define MyAppSupportURL "https://github.com/yomismtz/Investigacio-analisis-cefalometricos/issues"
@@ -15,12 +15,12 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppSupportURL}
 AppUpdatesURL={#MyAppUpdatesURL}
-DefaultDirName={localappdata}\\Programs\\YOM Dental Cefalometria
+DefaultDirName={localappdata}\\Programs\\YOM DENTAL
 DefaultGroupName=YOM Dental
 DisableProgramGroupPage=yes
 OutputDir=..\\dist-installer-yom-dental
 OutputBaseFilename=YOM_Dental_Cefalometria_Setup_v0.16.8
-SetupIconFile=assets\\yornis.ico
+SetupIconFile=assets\\yom_dental.ico
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 UninstallDisplayIcon={app}\\{#MyAppExeName}
 Compression=lzma2/max
@@ -34,7 +34,7 @@ CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=YOM Dental · Cefalometría · Análisis clínico sin conexión
+VersionInfoDescription=YOM DENTAL · Análisis clínico sin conexión
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoVersion=0.16.8
@@ -45,11 +45,11 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\\Spanish.isl"
 
 [Files]
-Source: "..\\dist\\YOM Dental Cefalometria\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\\dist\\YOM DENTAL\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\\YOM Dental Cefalometría"; Filename: "{app}\\{#MyAppExeName}"
-Name: "{autodesktop}\\YOM Dental Cefalometría"; Filename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\\YOM DENTAL"; Filename: "{app}\\{#MyAppExeName}"
+Name: "{autodesktop}\\YOM DENTAL"; Filename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
