@@ -72,55 +72,13 @@ def _set_calibration_mode(app, enabled: bool) -> None:
 
 
 def _requires_calibration(app) -> bool:
-    """Require mm/px only when the exact individual selection contains linear measures."""
-    mapping = getattr(app, "individual_measurements", None)
-    if not isinstance(mapping, dict) or not mapping:
-        # Unknown/legacy selections fail closed: never mistake pixels for mm.
-        return True
-    selected = {
-        (str(analysis), str(name))
-        for analysis, names in mapping.items()
-        for name in (names or [])
-    }
-    if not selected:
-        return True
-    try:
-        import yornis_measurement_corrections_v0166 as corrections
-        corrections.install()
-        import classic_engine
-        measurements = [
-            m for m in classic_engine.MEASUREMENTS
-            if (str(m.analysis), str(m.name)) in selected
-        ]
-    except Exception:
-        return True
-    # CVM and C2-C4 visual alignment are qualitative outcomes, not mm measures.
-    qualitative_special = set()
-    try:
-        import yornis_cervical_v0152 as cervical
-        qualitative_special.add((cervical.CVM_ANALYSIS, "Estadio CVM registrado"))
-        qualitative_special.add((cervical.CVM_ANALYSIS, cervical.CVM_MEASUREMENT))
-        qualitative_special.add((cervical.POSTURE_ANALYSIS, cervical.POSTURE_MEASUREMENT))
-    except Exception:
-        pass
-    try:
-        import yornis_alignment_v0152 as alignment
-        qualitative_special.add((alignment.ALIGNMENT_ANALYSIS, alignment.ALIGNMENT_MEASUREMENT))
-    except Exception:
-        pass
-    matched = {(str(m.analysis), str(m.name)) for m in measurements}
-    unresolved = selected - matched - qualitative_special
-    # If any selected label cannot be resolved, retain the safe calibration gate.
-    if unresolved:
-        return True
-    for m in measurements:
-        unit = str(getattr(m, "unit", "") or "").lower().replace(" ", "")
-        kind = str(getattr(m, "kind", "") or "").lower()
-        if unit in {"mm", "cm"} or any(
-            term in kind for term in ("distance", "lineal", "linear", "length")
-        ):
-            return True
-    return False
+    """Every radiograph needs its own scale, regardless of selected analyses.
+
+    Angular-only and qualitative protocols are not exempt: the same image may
+    later be measured linearly, and calibration must precede all cephalometric
+    landmark placement in both individual and research workflows.
+    """
+    return True
 
 
 def install_individual(classic_class) -> None:
@@ -138,6 +96,7 @@ def install_individual(classic_class) -> None:
             self.calibration_points = []
             self.calibration_real_mm = None
             self.points = {}
+            self._yomdental_image_calibrated_v0164 = False
             self.mm_per_px = None
             _set_calibration_mode(self, False)
             _set_classic_canvas_state(self, "disabled")
@@ -179,6 +138,8 @@ def install_individual(classic_class) -> None:
             previous_scale = getattr(self, "mm_per_px", None)
             previous_points = getattr(self, "calibration_points", None)
             previous_real_mm = getattr(self, "calibration_real_mm", None)
+            previous_calibrated = bool(getattr(self, "_yomdental_image_calibrated_v0164", False))
+            self._yomdental_image_calibrated_v0164 = False
             self.calibration_points = []
             self.calibration_real_mm = None
             _set_calibration_mode(self, False)
@@ -194,6 +155,7 @@ def install_individual(classic_class) -> None:
                 self.calibration_real_mm = float(result)
             accepted = _positive_finite(getattr(self, "calibration_real_mm", None))
             if accepted:
+                self._yomdental_image_calibrated_v0164 = False
                 self.calibration_mode = True
                 self.calib_mode = True
                 self.mm_per_px = None
@@ -203,8 +165,10 @@ def install_individual(classic_class) -> None:
                 self.mm_per_px = previous_scale
                 self.calibration_points = previous_points or []
                 self.calibration_real_mm = previous_real_mm
+                self._yomdental_image_calibrated_v0164 = previous_calibrated and _has_valid_scale(self)
+                _set_calibration_mode(self, False)
                 _set_classic_canvas_state(
-                    self, "normal" if _has_valid_scale(self) else "disabled"
+                    self, "normal" if self._yomdental_image_calibrated_v0164 else "disabled"
                 )
             return result
         classic_class.start_calibration = start_calibration
@@ -212,12 +176,12 @@ def install_individual(classic_class) -> None:
     original_calculate = getattr(classic_class, "calculate", None)
     if callable(original_calculate):
         def calculate(self, *args, **kwargs):
-            if _requires_calibration(self) and not _has_valid_scale(self):
+            if not (getattr(self, "_yomdental_image_calibrated_v0164", False) and _has_valid_scale(self)):
                 try:
                     from tkinter import messagebox
                     messagebox.showwarning(
-                        "Yornis",
-                        "Las medidas lineales requieren una calibración válida de esta radiografía.",
+                        "YOM DENTAL",
+                        "Antes de analizar la radiografía, debe completar su calibración individual con dos puntos de referencia y la distancia real en milímetros.",
                         parent=self,
                     )
                 except Exception:
@@ -242,9 +206,11 @@ def install_individual(classic_class) -> None:
 
             result = original_finish(self, *args, **kwargs)
             valid = _has_valid_scale(self)
+            valid = bool(ready and valid)
+            self._yomdental_image_calibrated_v0164 = valid
+            _set_calibration_mode(self, False)
             if not valid:
                 self.mm_per_px = None
-                _set_calibration_mode(self, False)
             _set_classic_canvas_state(self, "normal" if valid else "disabled")
             return result
         classic_class.finish_calibration = finish_calibration
