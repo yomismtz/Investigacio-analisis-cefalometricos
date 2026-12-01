@@ -414,7 +414,7 @@ jobs:
         run: |
           choco install innosetup --no-progress -y
           New-Item -ItemType Directory -Force -Path dist-installer-yom-dental | Out-Null
-          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'desktop\YOM Dental_v01592.iss'
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'desktop\Yornis_v01592.iss'
           $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.8.exe'
           if(!(Test-Path $setup)){throw 'Installer missing'}
           Compress-Archive -Path 'dist\YOM DENTAL\*' -DestinationPath dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.8_Portable.zip -Force
