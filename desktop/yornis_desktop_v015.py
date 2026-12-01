@@ -25,8 +25,8 @@ class Launcher(base.Launcher):
     def __init__(self):
         yornis_theme.apply_theme(yornis_theme.current_theme_name(), persist=False)
         super().__init__()
-        self.title('Yornis · Yom Dental Análisis')
-        self.title_lbl.config(text='Yornis')
+        self.title('YOM DENTAL · Yom Dental Análisis')
+        self.title_lbl.config(text='YOM DENTAL')
         self.ver_lbl.config(text=f'Yom Dental Análisis · v{APP_VERSION}')
         self._add_yornis_panel()
         display.apply_display_quality(self, launcher=True)
@@ -34,7 +34,7 @@ class Launcher(base.Launcher):
     def refresh_text(self):
         base.Launcher.refresh_text(self)
         if hasattr(self, 'title_lbl'):
-            self.title_lbl.config(text='Yornis')
+            self.title_lbl.config(text='YOM DENTAL')
         if hasattr(self, 'note'):
             self.note.config(text=self.tr(
                 'Ciencia que vuela más alto · análisis cefalométrico e investigación.',
@@ -49,7 +49,7 @@ class Launcher(base.Launcher):
         cb.set(yornis_theme.current_theme_name())
         cb.pack(side='left')
         cb.bind('<<ComboboxSelected>>', lambda e: self._theme(cb.get()))
-        why = ttk.LabelFrame(self.main, text=self.tr('¿Por qué Yornis?', 'Why Yornis?'), padding=6)
+        why = ttk.LabelFrame(self.main, text=self.tr('¿Por qué YOM DENTAL?', 'Why YOM DENTAL?'), padding=6)
         why.pack(fill='x', padx=20, pady=4)
         for head, text in [
             ('Y', 'Yom'),
@@ -65,8 +65,8 @@ class Launcher(base.Launcher):
     def _theme(self, name):
         yornis_theme.apply_theme(name)
         self.note.config(text=self.tr(
-            f'Tema {name} seleccionado. Se aplicará a Yornis.',
-            f'{name} theme selected. It will apply to Yornis.'
+            f'Tema {name} seleccionado. Se aplicará a YOM DENTAL.',
+            f'{name} theme selected. It will apply to YOM DENTAL.'
         ))
 
 
@@ -95,7 +95,7 @@ def research_app(lang):
     yornis_ceph_quality_v0153.install_research(research_ui.ResearchWorkspace)
 
     app = research_ui.ResearchWorkspace(lang)
-    app.title(f'Yornis · Yom Dental Análisis · v{APP_VERSION}')
+    app.title(f'YOM DENTAL · Yom Dental Análisis · v{APP_VERSION}')
     display.apply_display_quality(app, launcher=False)
     return app
 
@@ -111,7 +111,7 @@ def main():
         yornis_alignment_v0152.install_individual(classic.YomCephClassic)
         yornis_ceph_quality_v0153.install_individual(classic.YomCephClassic)
         app = classic.YomCephClassic()
-        app.title(f'Yornis · Yom Dental Análisis · v{APP_VERSION} · Individual')
+        app.title(f'YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Individual')
         display.apply_display_quality(app, launcher=False)
         app.mainloop()
     elif mode == 'research':
