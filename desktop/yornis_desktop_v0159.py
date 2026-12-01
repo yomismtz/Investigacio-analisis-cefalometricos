@@ -11,7 +11,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("Yornis · Yom Dental Análisis")
+        self.title("YOM DENTAL")
         startup_audio.play_startup_chorus(self)
 
     def _rebuild_quality_launcher(self):
