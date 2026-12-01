@@ -9,6 +9,7 @@ if str(DESKTOP) not in sys.path:
     sys.path.insert(0, str(DESKTOP))
 
 import yornis_calibration_gate_v0164 as gate
+import research_workflow as workflow
 from yornis_calibration import calculate_mm_per_px
 
 
@@ -104,6 +105,33 @@ class CalibrationGateTests(unittest.TestCase):
         self.assertIsNone(self.app.mm_per_px)
         self.assertIsNone(self.app.calculate())
         self.assertFalse(self.app.calculated)
+
+
+    def test_research_case_is_incomplete_until_its_radiograph_is_calibrated(self):
+        previous_host = workflow.HOST
+        workflow.HOST = {"ANALYSES": [], "MEASUREMENTS": []}
+        try:
+            case = type("ResearchCase", (), {})()
+            case.mode = "research"
+            case.study_protocol = {"include_male": True, "include_female": True, "measurements": {}}
+            case.metadata = {"age": "30", "sex": "female"}
+            case.selected_analyses = set()
+            case.landmarks = []
+            case.points = {}
+            case.results = []
+            case.mm_per_px = 0.25
+            case._yomdental_image_calibrated_v0164 = False
+
+            status, reasons = workflow.evaluate_research_eligibility(case)
+            self.assertEqual(status, "incomplete")
+            self.assertTrue(any("calibración individual" in reason.lower() for reason in reasons))
+
+            case._yomdental_image_calibrated_v0164 = True
+            status, reasons = workflow.evaluate_research_eligibility(case)
+            self.assertEqual(status, "included")
+            self.assertEqual(reasons, [])
+        finally:
+            workflow.HOST = previous_host
 
     def test_loading_another_radiograph_invalidates_previous_scale_and_points(self):
         self.app.load_image_file("radiograph-1.png")
