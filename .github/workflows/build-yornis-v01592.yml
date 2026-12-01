@@ -268,6 +268,8 @@ jobs:
           import hashlib, sys
           sys.path.insert(0, 'desktop')
           import yornis_desktop_v01592 as app
+          import yomceph_desktop_v130_classic as active_classic
+          assert getattr(active_classic.YomCephClassic, '_yornis_calibration_gate_v0164', False), 'Mandatory per-radiograph calibration guard is not installed in the active classic workflow'
           import yornis_bird_signature_v01592 as sounds
           import yornis_startup_audio_v0159 as startup_sounds
           import yornis_theme
