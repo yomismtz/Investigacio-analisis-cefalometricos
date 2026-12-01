@@ -20,7 +20,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("Yornis · Yom Dental Análisis")
+        self.title("YOM DENTAL · Yom Dental Análisis")
         self.geometry("1120x900")
         self.minsize(760, 600)
         self.resizable(True, True)
@@ -73,7 +73,7 @@ class Launcher(previous.Launcher):
         brand = ttk.Frame(topbar)
         brand.pack(side="top", fill="x", expand=True)
         ttk.Label(brand, text="YOM DENTAL ANÁLISIS", style="Eyebrow.TLabel", anchor="center").pack(fill="x")
-        self.title_lbl = ttk.Label(brand, text="Yornis", style="Title.TLabel", anchor="center")
+        self.title_lbl = ttk.Label(brand, text="YOM DENTAL", style="Title.TLabel", anchor="center")
         self.title_lbl.pack(fill="x", pady=(1, 0))
         self.ver_lbl = ttk.Label(brand, text=f"v{APP_VERSION}", style="Caption.TLabel", anchor="center")
         self.ver_lbl.pack(fill="x", pady=(2, 0))
@@ -157,7 +157,7 @@ class Launcher(previous.Launcher):
         palette_header = ttk.Frame(self.main)
         palette_header.pack(fill="x", pady=(18, 6))
         ttk.Label(palette_header, text="Elige tu ave y paleta", style="Heading.TLabel").pack(side="left")
-        ttk.Label(palette_header, text="La selección cambia el aspecto completo de Yornis · cada ave tiene su canto", style="Caption.TLabel").pack(side="right")
+        ttk.Label(palette_header, text="La selección cambia el aspecto completo de YOM DENTAL · cada ave tiene su canto", style="Caption.TLabel").pack(side="right")
 
         palette_host = ttk.Frame(self.main)
         palette_host.pack(fill="x")
@@ -304,7 +304,7 @@ class Launcher(previous.Launcher):
         if not hasattr(self, "hero_title"):
             return previous.Launcher.refresh_text(self)
         tr = self.tr
-        self.title_lbl.configure(text="Yornis")
+        self.title_lbl.configure(text="YOM DENTAL")
         self.ver_lbl.configure(text=f"v{APP_VERSION}")
         self.hero_title.configure(text=tr("Cefalometría más clara, visual y auditable.", "Clearer, more visual and auditable cephalometrics."))
         self.hero_sub.configure(text=tr("Una interfaz refinada para docencia, análisis individual e investigación, con ayuda contextual, referencias y paletas visuales integradas.", "A refined interface for teaching, individual analysis and research, with contextual help, references and integrated visual palettes."))
@@ -316,12 +316,12 @@ class Launcher(previous.Launcher):
         self.res_title.configure(text=tr("Modo investigación", "Research mode"))
         self.res_desc.configure(text=tr("Protocolos versionados, control de calidad, reproducibilidad, base de casos y exportaciones para análisis.", "Versioned protocols, quality control, reproducibility, case database and analysis exports."))
         self.res_btn.configure(text=tr("Abrir investigación  →", "Open research  →"))
-        self.note.configure(text=tr("Uso educativo e investigación. Las referencias se contextualizan por método, edad y sexo cuando existe evidencia compatible; Yornis no inventa valores faltantes ni sustituye criterio clínico.", "Educational and research use. References are contextualized by method, age and sex when compatible evidence exists; Yornis does not invent missing values or replace clinical judgment."))
+        self.note.configure(text=tr("Uso educativo e investigación. Las referencias se contextualizan por método, edad y sexo cuando existe evidencia compatible; YOM DENTAL no inventa valores faltantes ni sustituye criterio clínico.", "Educational and research use. References are contextualized by method, age and sex when compatible evidence exists; YOM DENTAL does not invent missing values or replace clinical judgment."))
 
 
 def research_app(lang):
     app = previous.research_app(lang)
-    app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Investigación")
+    app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Investigación")
     quality.apply_window(app, context="research")
     assistant.attach_assistant_button(app)
     return app
@@ -349,7 +349,7 @@ def main():
         calibration_gate.install_individual(classic.YomCephClassic)
         previous.previous.previous.evidence.install()
         app = classic.YomCephClassic()
-        app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Individual")
+        app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Individual")
         previous.previous.previous.legacy.display.apply_display_quality(app, launcher=False)
         quality.apply_window(app, context="individual")
         reference_help.attach_help_button(app)
