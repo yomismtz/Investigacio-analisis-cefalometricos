@@ -232,16 +232,21 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          from PIL import Image
+          from PIL import Image, ImageFile
           source = Path('desktop/assets/yom_dental_logo.png')
           assert source.is_file() and source.stat().st_size > 5000, 'Missing transparent YOM Dental logo'
-          logo = Image.open(source).convert('RGBA')
+          # The uploaded PNG contains a damaged IDAT stream. Pillow's tolerant
+          # decoder salvages the valid image rows while preserving RGBA alpha.
+          ImageFile.LOAD_TRUNCATED_IMAGES = True
+          with Image.open(source) as source_image:
+              source_image.load()
+              logo = source_image.convert('RGBA')
           assert logo.size == (128, 128), f'Unexpected YOM Dental logo dimensions: {logo.size}'
-          # Preserve the transparent background and use the approved new identity
-          # for the application splash/logo and all Windows icon sizes.
-          logo.resize((512, 512), Image.Resampling.LANCZOS).save('desktop/assets/yornis_logo.png')
-          logo.save('desktop/assets/yornis.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])
-          print('YOM Dental Cefalometría transparent logo applied to app branding and Windows icon')
+          assert logo.getchannel('A').getextrema()[0] < 255, 'YOM Dental logo lost transparent background'
+          # Preserve transparency in the application splash/logo and Windows icon.
+          logo.resize((512, 512), Image.Resampling.LANCZOS).save('desktop/assets/yom_dental_logo_app.png')
+          logo.save('desktop/assets/yom_dental.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])
+          print('YOM DENTAL transparent logo decoded and applied to app branding and Windows icon')
           '@ | python -
 
       - name: Compile all desktop modules
@@ -369,7 +374,7 @@ jobs:
         shell: pwsh
         run: >-
           pyinstaller --noconfirm --clean --onedir --windowed --name 'YOM Dental Cefalometria'
-          --icon desktop/assets/yornis.ico
+          --icon desktop/assets/yom_dental.ico
           --manifest desktop/yornis_windows.manifest
           --version-file desktop/yornis_version_info_v01592.txt
           --paths desktop
@@ -382,7 +387,7 @@ jobs:
           --hidden-import yornis_reference_help_v0154 --hidden-import yornis_reference_help_v0154_all --hidden-import yornis_evidence_v0155 --hidden-import yornis_quality_ui_v0156 --hidden-import yornis_reference_help_v0156
           --hidden-import yornis_quality_ui_v0157 --hidden-import yornis_virtual_assistant_v0157 --hidden-import yornis_quality_ui_v0158 --hidden-import yornis_startup_audio_v0159 --hidden-import yornis_desktop_v0159 --hidden-import yornis_desktop_v01591 --hidden-import yornis_bird_signature_v01592 --hidden-import yornis_modern_ui_v0160 --hidden-import yornis_calibration_gate_v0164
           --collect-all PIL --collect-all pymupdf --collect-all reportlab --collect-all openpyxl --collect-all pyzipper --collect-all ttkbootstrap
-          --add-data "desktop/assets/yornis_logo.png;." --add-data "desktop/assets/yornis.ico;." --add-data "desktop/assets/birds;assets/birds" --add-data "desktop/assets/brand-logos;assets/brand-logos" --add-data "assets/bird-palettes/sounds;bird-palettes/sounds" --add-data "desktop/assets/bird_audio;assets/bird_audio" --add-data "desktop/assets/bird_startup_audio;assets/bird_startup_audio"
+          --add-data "desktop/assets/yom_dental_logo_app.png;." --add-data "desktop/assets/yom_dental.ico;." --add-data "desktop/assets/birds;assets/birds" --add-data "desktop/assets/brand-logos;assets/brand-logos" --add-data "assets/bird-palettes/sounds;bird-palettes/sounds" --add-data "desktop/assets/bird_audio;assets/bird_audio" --add-data "desktop/assets/bird_startup_audio;assets/bird_startup_audio"
           desktop/yornis_desktop_v01592.py
 
       - name: Cold start with application outbound internet blocked
