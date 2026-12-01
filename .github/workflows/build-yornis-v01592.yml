@@ -285,9 +285,9 @@ jobs:
           assert research_db.DB_PATH.name == 'yornis_research.sqlite3'
           check_source = "class YomCephClassic: pass\nlabel = 'YOMCEPH'"
           branded_source = branding.rebrand_classic_source(check_source)
-          assert 'class YomCephClassic' in branded_source and "'YORNIS'" in branded_source
+          assert 'class YomCephClassic' in branded_source and "'YOM DENTAL'" in branded_source
           cal_title, cal_prompt = branding.calibration_dialog_copy('Calibrar mm', 'Distancia real entre puntos')
-          assert cal_title == 'Calibrar radiografía · YOM Dental'
+          assert cal_title == 'Calibrar radiografía · YOM DENTAL'
           assert 'distancia REAL en milímetros' in cal_prompt and 'Punto calibración 1' in cal_prompt and 'Punto calibración 2' in cal_prompt and 'primer extremo' in cal_prompt and 'segundo extremo' in cal_prompt
           # The registered engine contains 106 entries; the regression suite checks all of them.
           assert len(engine.MEASUREMENTS) == 106
