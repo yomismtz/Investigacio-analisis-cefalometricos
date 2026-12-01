@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""YOM Dental product identity and guided calibration text."""
+"""YOM DENTAL product identity and guided calibration text."""
 
 import io
 import re
@@ -12,7 +12,7 @@ _CALIBRATION_TITLE_RE = re.compile(r"(?i)(calibr|mm\\s*/\\s*px|scale|escala|dist
 
 
 def _brand_case(match: re.Match[str]) -> str:
-    return "YOM Dental" if match.group(0).isupper() else "YOM Dental"
+    return "YOM DENTAL" if match.group(0).isupper() else "YOM DENTAL"
 
 
 def rebrand_classic_source(source: str) -> str:
@@ -33,7 +33,7 @@ def rebrand_classic_source(source: str) -> str:
     return tokenize.untokenize(rewritten)
 
 
-CALIBRATION_TITLE = "Calibrar radiografía · YOM Dental"
+CALIBRATION_TITLE = "Calibrar radiografía · YOM DENTAL"
 CALIBRATION_POINT_LABELS = ("Punto calibración 1", "Punto calibración 2")
 
 CALIBRATION_PROMPT_ES = (
@@ -44,7 +44,7 @@ CALIBRATION_PROMPT_ES = (
     "   • Punto calibración 1: primer extremo de la distancia conocida.\\n"
     "   • Punto calibración 2: segundo extremo de ESA MISMA distancia.\\n\\n"
     "Los dos puntos deben ser distintos y pertenecer a la radiografía actual. "
-    "YOM Dental calculará la escala en mm/píxel. No son landmarks cefalométricos "
+    "YOM DENTAL calculará la escala en mm/píxel. No son landmarks cefalométricos "
     "ni se incluyen en los análisis anatómicos."
 )
 
