@@ -17,7 +17,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("Yornis · Yom Dental Análisis")
+        self.title("YOM DENTAL")
         # The polished launcher already contains integrated Referencias/Asistente
         # controls in its topbar. Older compatibility helpers also create
         # place()-positioned buttons on the root. Remove those duplicate widgets
