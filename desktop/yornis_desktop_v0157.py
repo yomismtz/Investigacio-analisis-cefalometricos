@@ -20,7 +20,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("Yornis · Yom Dental Análisis")
+        self.title("YOM DENTAL · Yom Dental Análisis")
         self.geometry("1040x850")
         self.minsize(940, 760)
         self._rebuild_quality_launcher()
@@ -54,7 +54,7 @@ class Launcher(previous.Launcher):
 
         brand = ttk.Frame(header)
         brand.pack(side="left", fill="x", expand=True)
-        self.title_lbl = ttk.Label(brand, text="Yornis", style="Title.TLabel")
+        self.title_lbl = ttk.Label(brand, text="YOM DENTAL", style="Title.TLabel")
         self.title_lbl.pack(anchor="w")
         self.ver_lbl = ttk.Label(brand, text=f"Yom Dental Análisis · v{APP_VERSION}", style="Caption.TLabel")
         self.ver_lbl.pack(anchor="w", pady=(3, 0))
@@ -156,7 +156,7 @@ class Launcher(previous.Launcher):
         if not hasattr(self, "question_sub"):
             return previous.Launcher.refresh_text(self)
         tr = self.tr
-        self.title_lbl.configure(text="Yornis")
+        self.title_lbl.configure(text="YOM DENTAL")
         self.ver_lbl.configure(text=f"Yom Dental Análisis · v{APP_VERSION}")
         self.question.configure(text=tr("¿Qué vamos a hacer hoy?", "What are we doing today?"))
         self.question_sub.configure(text=tr("Elige un flujo. Tu ave-asistente permanece disponible en toda la app.", "Choose a workflow. Your bird assistant remains available throughout the app."))
@@ -166,12 +166,12 @@ class Launcher(previous.Launcher):
         self.res_title.configure(text=tr("Investigación", "Research"))
         self.res_desc.configure(text=tr("Protocolos versionados, hasta 1000 casos, control de calidad, reproducibilidad y exportaciones.", "Versioned protocols, up to 1000 cases, quality control, reproducibility and exports."))
         self.res_btn.configure(text=tr("Abrir modo investigación  →", "Open research mode  →"))
-        self.note.configure(text=tr("Uso educativo e investigación. El asistente explica funciones y localiza referencias dentro de Yornis, pero no sustituye criterio clínico ni inventa valores de normalidad.", "Educational and research use. The assistant explains features and locates references inside Yornis, but does not replace clinical judgment or invent normal values."))
+        self.note.configure(text=tr("Uso educativo e investigación. El asistente explica funciones y localiza referencias dentro de YOM DENTAL, pero no sustituye criterio clínico ni inventa valores de normalidad.", "Educational and research use. The assistant explains features and locates references inside YOM DENTAL, but does not replace clinical judgment or invent normal values."))
 
 
 def research_app(lang):
     app = previous.research_app(lang)
-    app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Investigación")
+    app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Investigación")
     quality.apply_window(app, context="research")
     assistant.attach_assistant_button(app)
     return app
@@ -195,7 +195,7 @@ def main():
         quality.install_individual(classic.YomCephClassic)
         previous.previous.evidence.install()
         app = classic.YomCephClassic()
-        app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Individual")
+        app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Individual")
         previous.previous.legacy.display.apply_display_quality(app, launcher=False)
         quality.apply_window(app, context="individual")
         reference_help.attach_help_button(app)
