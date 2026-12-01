@@ -42,7 +42,7 @@ def research_app(lang):
     evidence.install()
 
     app = research_ui.ResearchWorkspace(lang)
-    app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION}")
+    app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION}")
     legacy.display.apply_display_quality(app, launcher=False)
     reference_help.attach_help_button(app)
     return app
@@ -63,7 +63,7 @@ def main():
         hardening.install_individual(classic.YomCephClassic)
         evidence.install()
         app = classic.YomCephClassic()
-        app.title(f"Yornis · Yom Dental Análisis · v{APP_VERSION} · Individual")
+        app.title(f"YOM DENTAL · Yom Dental Análisis · v{APP_VERSION} · Individual")
         legacy.display.apply_display_quality(app, launcher=False)
         reference_help.attach_help_button(app)
         app.mainloop()
