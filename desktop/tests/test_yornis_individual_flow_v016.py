@@ -188,7 +188,7 @@ class IndividualSelectorFlowTests(unittest.TestCase):
         finally:
             root.destroy()
 
-    def test_angular_only_individual_case_skips_mm_calibration(self):
+    def test_angular_only_individual_case_requires_calibration_before_landmarks(self):
         import tkinter as tk
         import yornis_calibration_gate_v0164 as gate
 
@@ -199,8 +199,12 @@ class IndividualSelectorFlowTests(unittest.TestCase):
                 self.individual_measurements = {"Steiner": ["SNA"]}
                 self.points = {}
                 self.mm_per_px = None
+                self.calibration_real_mm = None
+                self.calibration_points = []
                 self.start_count = 0
                 self.calibration_mode = False
+                self.calibration_real_mm = None
+                self.calibration_points = []
                 self.calculated = False
 
             def winfo_children(self):
@@ -216,7 +220,11 @@ class IndividualSelectorFlowTests(unittest.TestCase):
 
             def start_calibration(self):
                 self.start_count += 1
+                self.calibration_real_mm = 12.0
                 self.calibration_mode = True
+
+            def finish_calibration(self):
+                self.mm_per_px = 12.0 / 20.0
 
             def calculate(self):
                 self.calculated = True
@@ -227,10 +235,17 @@ class IndividualSelectorFlowTests(unittest.TestCase):
             gate.install_individual(AngularClassic)
             app = AngularClassic(root)
             app.load_image_file("angular-only.png")
-            self.assertEqual(app.start_count, 0)
+            self.assertEqual(app.start_count, 1)
             self.assertIsNone(app.mm_per_px)
-            self.assertFalse(app.calibration_mode)
+            self.assertFalse(app._yomdental_image_calibrated_v0164)
+            self.assertTrue(app.calibration_mode)
             self.assertEqual(str(app.canvas.cget("state")), "normal")
+            app.calculate()
+            self.assertFalse(app.calculated)
+            app.calibration_points = [(1.0, 1.0), (21.0, 1.0)]
+            app.finish_calibration()
+            self.assertTrue(app._yomdental_image_calibrated_v0164)
+            self.assertFalse(app.calibration_mode)
             app.calculate()
             self.assertTrue(app.calculated)
         finally:
@@ -265,7 +280,11 @@ class IndividualSelectorFlowTests(unittest.TestCase):
 
             def start_calibration(self):
                 self.start_count += 1
+                self.calibration_real_mm = 25.0
                 self.calibration_mode = True
+
+            def finish_calibration(self):
+                self.mm_per_px = 0.5
 
             def calculate(self):
                 self.calculated = True
@@ -283,21 +302,24 @@ class IndividualSelectorFlowTests(unittest.TestCase):
             self.assertFalse(app.calculated)
             app.mm_per_px = 0.5
             app.calculate()
+            self.assertFalse(app.calculated)
+            app.calibration_points = [(0.0, 0.0), (50.0, 0.0)]
+            app.finish_calibration()
+            app.calculate()
             self.assertTrue(app.calculated)
         finally:
             root.destroy()
 
-    def test_linear_individual_selection_still_requires_calibration(self):
+    def test_every_individual_selection_requires_image_specific_calibration(self):
         import yornis_calibration_gate_v0164 as gate
         import yornis_cervical_v0152 as cervical_module
         angular = type("Angular", (), {"individual_measurements": {"Steiner": ["SNA"]}})()
         linear = type("Linear", (), {"individual_measurements": {"Steiner": ["U1–NA (mm)"]}})()
         cvm = type("CVM", (), {"individual_measurements": {cervical_module.CVM_ANALYSIS: [cervical_module.CVM_MEASUREMENT]}})()
         cervical = type("Cervical", (), {"individual_measurements": {cervical_module.POSTURE_ANALYSIS: [cervical_module.POSTURE_MEASUREMENT]}})()
-        self.assertFalse(gate._requires_calibration(angular))
-        self.assertFalse(gate._requires_calibration(cvm))
-        self.assertFalse(gate._requires_calibration(cervical))
-        self.assertTrue(gate._requires_calibration(linear))
+        for selection in (angular, linear, cvm, cervical):
+            with self.subTest(selection=selection.individual_measurements):
+                self.assertTrue(gate._requires_calibration(selection))
 
     def test_real_classic_individual_click_opens_selector_dialog(self):
         import tkinter as tk
