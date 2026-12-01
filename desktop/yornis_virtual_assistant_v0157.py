@@ -15,7 +15,7 @@ import yornis_reference_help_v0156 as reference_help
 ASSISTANT_VERSION = "0.15.7"
 
 BIRD_PROFILES = {
-    "Agaporni": {"tagline": "Tu guía cercana para aprender el flujo de Yornis.", "personality": "Claro, breve y paso a paso.", "shape": "lovebird"},
+    "Agaporni": {"tagline": "Tu guía cercana para aprender el flujo de YOM DENTAL.", "personality": "Claro, breve y paso a paso.", "shape": "lovebird"},
     "Tucán": {"tagline": "Te orienta con acciones rápidas y rutas directas.", "personality": "Visual y práctico.", "shape": "toucan"},
     "Pavorreal": {"tagline": "Organiza resultados, referencias y presentación.", "personality": "Ordenado y detallista.", "shape": "peacock"},
     "Ninfa": {"tagline": "Ideal para acompañar aprendizaje y revisión.", "personality": "Didáctico y tranquilo.", "shape": "cockatiel"},
@@ -31,21 +31,21 @@ BIRD_PROFILES = {
 }
 
 GUIDES = [
-    {"title": "Empezar un caso individual", "keywords": "inicio individual radiografia telerradiografia caso paciente abrir", "steps": ["En el lanzador elige «Caso individual».", "Carga la telerradiografía lateral.", "Selecciona los análisis o mediciones que necesitas.", "Marca únicamente los landmarks solicitados por Yornis.", "Revisa la calidad del trazado y calcula los resultados.", "Consulta F1 o este asistente para contextualizar las referencias."]},
-    {"title": "Colocar landmarks", "keywords": "landmark punto puntos marcar trazado cefalometrico click", "steps": ["Amplía la radiografía hasta distinguir bien la estructura anatómica.", "Coloca cada landmark siguiendo el orden solicitado.", "Usa la lupa/zoom cuando el borde anatómico sea pequeño o dudoso.", "Si un punto queda mal, corrígelo antes de interpretar resultados.", "Yornis calcula a partir de coordenadas; la calidad del punto sí importa."]},
+    {"title": "Empezar un caso individual", "keywords": "inicio individual radiografia telerradiografia caso paciente abrir", "steps": ["En el lanzador elige «Caso individual».", "Carga la telerradiografía lateral.", "Selecciona los análisis o mediciones que necesitas.", "Marca únicamente los landmarks solicitados por YOM DENTAL.", "Revisa la calidad del trazado y calcula los resultados.", "Consulta F1 o este asistente para contextualizar las referencias."]},
+    {"title": "Colocar landmarks", "keywords": "landmark punto puntos marcar trazado cefalometrico click", "steps": ["Amplía la radiografía hasta distinguir bien la estructura anatómica.", "Coloca cada landmark siguiendo el orden solicitado.", "Usa la lupa/zoom cuando el borde anatómico sea pequeño o dudoso.", "Si un punto queda mal, corrígelo antes de interpretar resultados.", "YOM DENTAL calcula a partir de coordenadas; la calidad del punto sí importa."]},
     {"title": "Corregir un punto", "keywords": "corregir mover arrastrar landmark deshacer rehacer error punto", "steps": ["Selecciona el punto que necesitas corregir.", "Arrástralo o usa la herramienta de corrección disponible en la vista.", "Comprueba que las líneas dependientes se actualicen.", "Si el cambio no era correcto, usa Deshacer; Rehacer restaura la última acción."]},
-    {"title": "Calibrar una imagen", "keywords": "calibracion escala milimetros mm imagen radiografia regla", "steps": ["Usa una distancia conocida de la imagen o del dispositivo de calibración.", "Marca los extremos solicitados por la herramienta de calibración.", "Introduce la longitud real cuando Yornis la solicite.", "Verifica la escala antes de interpretar cualquier medida lineal en mm."]},
-    {"title": "Calcular y revisar resultados", "keywords": "calcular resultados analisis valor referencia interpretar", "steps": ["Completa todos los landmarks requeridos por las variables seleccionadas.", "Ejecuta el cálculo y revisa que no haya avisos de geometría incompleta.", "Distingue el valor calculado de la referencia mostrada.", "Una referencia histórica o de muestra no equivale por sí sola a diagnóstico.", "Cuando existe evidencia compatible por edad/sexo, Yornis la identifica."]},
+    {"title": "Calibrar una imagen", "keywords": "calibracion escala milimetros mm imagen radiografia regla", "steps": ["Usa una distancia conocida de la imagen o del dispositivo de calibración.", "Marca los extremos solicitados por la herramienta de calibración.", "Introduce la longitud real cuando YOM DENTAL la solicite.", "Verifica la escala antes de interpretar cualquier medida lineal en mm."]},
+    {"title": "Calcular y revisar resultados", "keywords": "calcular resultados analisis valor referencia interpretar", "steps": ["Completa todos los landmarks requeridos por las variables seleccionadas.", "Ejecuta el cálculo y revisa que no haya avisos de geometría incompleta.", "Distingue el valor calculado de la referencia mostrada.", "Una referencia histórica o de muestra no equivale por sí sola a diagnóstico.", "Cuando existe evidencia compatible por edad/sexo, YOM DENTAL la identifica."]},
     {"title": "Usar las tablas de referencia", "keywords": "tabla tablas referencia normal norma F1 steiner downs tweed mcnamara", "steps": ["Pulsa F1 o «Referencias» para abrir las 17 tablas.", "Busca por análisis, parámetro o palabra clave.", "Lee primero la fuente y la nota metodológica.", "Usa «menor / dentro / mayor a referencia» como contexto descriptivo, no como diagnóstico automático.", "En C1–C7, vía aérea y cráneo-cervical revisa especialmente edad, sexo y método."], "action": "references"},
-    {"title": "Vía aérea de McNamara", "keywords": "via aerea mcnamara superior inferior 6 8 10 12 edad", "steps": ["Abre la tabla de Vía aérea.", "Comprueba que la geometría usada corresponda al método de McNamara.", "Yornis muestra datos pediátricos publicados a 6, 8, 10 y 12 años.", "No se interpolan 7, 9 u 11 años.", "Las referencias históricas no estratificadas se mantienen claramente identificadas."], "reference_id": "via_aerea"},
-    {"title": "Lordosis cervical C1–C7", "keywords": "lordosis cervical c1 c7 cuello postura 35 45 been", "steps": ["Yornis conserva el cálculo geométrico C1–C7.", "No usa 35–45° como corte universal automático.", "La ayuda muestra grupos publicados compatibles, no una tabla anual inventada.", "Para edades sin referencia compatible se debe interpretar el valor de forma descriptiva."], "reference_id": "lordosis_c1_c7"},
-    {"title": "CVM y crecimiento cervical", "keywords": "cvm maduracion cervical crecimiento c2 c3 c4 estadio", "steps": ["Revisa la morfología de C2, C3 y C4 con buena visualización.", "Registra concavidades y forma vertebral según la interfaz.", "Yornis asigna el estadio a partir de las combinaciones implementadas.", "Usa el estadio como indicador de maduración y no como edad cronológica exacta."], "reference_id": "cvm"},
+    {"title": "Vía aérea de McNamara", "keywords": "via aerea mcnamara superior inferior 6 8 10 12 edad", "steps": ["Abre la tabla de Vía aérea.", "Comprueba que la geometría usada corresponda al método de McNamara.", "YOM DENTAL muestra datos pediátricos publicados a 6, 8, 10 y 12 años.", "No se interpolan 7, 9 u 11 años.", "Las referencias históricas no estratificadas se mantienen claramente identificadas."], "reference_id": "via_aerea"},
+    {"title": "Lordosis cervical C1–C7", "keywords": "lordosis cervical c1 c7 cuello postura 35 45 been", "steps": ["YOM DENTAL conserva el cálculo geométrico C1–C7.", "No usa 35–45° como corte universal automático.", "La ayuda muestra grupos publicados compatibles, no una tabla anual inventada.", "Para edades sin referencia compatible se debe interpretar el valor de forma descriptiva."], "reference_id": "lordosis_c1_c7"},
+    {"title": "CVM y crecimiento cervical", "keywords": "cvm maduracion cervical crecimiento c2 c3 c4 estadio", "steps": ["Revisa la morfología de C2, C3 y C4 con buena visualización.", "Registra concavidades y forma vertebral según la interfaz.", "YOM DENTAL asigna el estadio a partir de las combinaciones implementadas.", "Usa el estadio como indicador de maduración y no como edad cronológica exacta."], "reference_id": "cvm"},
     {"title": "Crear un estudio de investigación", "keywords": "investigacion estudio protocolo crear cohorte base datos", "steps": ["Desde el lanzador entra en «Investigación».", "Crea o selecciona un estudio.", "Define y versiona el protocolo antes de completar casos.", "Registra criterios de inclusión/exclusión y variables necesarias.", "Completa casos con el mismo flujo y conserva el historial auditable."]},
     {"title": "Excluir un caso sin borrarlo", "keywords": "excluir exclusion caso investigacion auditoria borrar", "steps": ["Usa la acción de exclusión del modo Investigación.", "Registra el motivo de exclusión cuando corresponda.", "El caso permanece auditable; la exclusión no debe equivaler a eliminar datos silenciosamente."]},
     {"title": "Exportar resultados", "keywords": "exportar csv excel xlsx pdf spss json resultados dataset", "steps": ["Revisa que los casos y outcomes estén completos.", "Elige el formato de exportación necesario para tu análisis.", "Para SPSS utiliza la sintaxis generada junto con las variables/etiquetas.", "Para compartir datos, prioriza exportaciones pseudonimizadas y revisa el contenido antes de enviarlo."]},
-    {"title": "Respaldar y restaurar", "keywords": "backup respaldo restaurar restore sqlite base datos seguridad", "steps": ["Crea un respaldo desde las herramientas del modo Investigación.", "Guarda la copia en una ubicación distinta al equipo de trabajo cuando sea posible.", "Antes de restaurar, confirma que el archivo corresponde al estudio esperado.", "Yornis valida la integridad del respaldo compatible antes de restaurarlo."]},
+    {"title": "Respaldar y restaurar", "keywords": "backup respaldo restaurar restore sqlite base datos seguridad", "steps": ["Crea un respaldo desde las herramientas del modo Investigación.", "Guarda la copia en una ubicación distinta al equipo de trabajo cuando sea posible.", "Antes de restaurar, confirma que el archivo corresponde al estudio esperado.", "YOM DENTAL valida la integridad del respaldo compatible antes de restaurarlo."]},
     {"title": "Cambiar la paleta y el asistente", "keywords": "paleta color tema ave asistente agaporni tucan pavorreal ninfa faisan quetzal guacamaya", "steps": ["En el lanzador selecciona una de las trece tarjetas de color.", "La paleta completa cambia y el ave de esa paleta se convierte en tu asistente.", "El asistente conserva las mismas funciones; cambia su identidad visual.", "También puedes cambiar de paleta desde la ventana del asistente."]},
-    {"title": "Buscar dentro de Yornis", "keywords": "buscar buscador interno ayuda tabla medicion analisis comando", "steps": ["Abre «Asistente» desde la esquina superior derecha.", "Escribe un análisis, una medición, una tabla o una tarea.", "El buscador combina guías, las 17 tablas y las mediciones del motor.", "Haz doble clic en una tabla para abrirla directamente en Referencias."]},
+    {"title": "Buscar dentro de YOM DENTAL", "keywords": "buscar buscador interno ayuda tabla medicion analisis comando", "steps": ["Abre «Asistente» desde la esquina superior derecha.", "Escribe un análisis, una medición, una tabla o una tarea.", "El buscador combina guías, las 17 tablas y las mediciones del motor.", "Haz doble clic en una tabla para abrirla directamente en Referencias."]},
 ]
 
 @dataclass(frozen=True)
@@ -286,7 +286,7 @@ def open_assistant(root, initial_query: str = "") -> None:
     theme_name = profile["name"]
     t = yornis_theme.THEMES[theme_name]
     win = tk.Toplevel(root)
-    win.title(f"Yornis · {theme_name}, asistente virtual")
+    win.title(f"YOM DENTAL · {theme_name}, asistente virtual")
     win.transient(root)
     try:
         from yornis_display_v0152 import apply_display_quality
@@ -315,7 +315,7 @@ def open_assistant(root, initial_query: str = "") -> None:
     avatar_lbl.image = avatar
     avatar_lbl.pack(pady=(2, 10))
     ttk.Label(left, text=theme_name, style="Assistant.Title.TLabel").pack()
-    ttk.Label(left, text="Asistente virtual de Yornis", style="Assistant.Subtitle.TLabel").pack(pady=(2, 8))
+    ttk.Label(left, text="Asistente virtual de YOM DENTAL", style="Assistant.Subtitle.TLabel").pack(pady=(2, 8))
     ttk.Label(left, text=profile["tagline"], style="Assistant.Body.TLabel", wraplength=250, justify="center").pack(pady=(0, 8))
     ttk.Label(left, text=profile["personality"], style="Assistant.Muted.TLabel", wraplength=250, justify="center").pack(pady=(0, 14))
 
@@ -364,7 +364,7 @@ def open_assistant(root, initial_query: str = "") -> None:
         palette_grid.grid_columnconfigure(i % 2, weight=1)
 
     ttk.Label(right, text="¿Qué necesitas hacer?", style="Title.TLabel").pack(anchor="w")
-    ttk.Label(right, text="Busca una tarea, análisis, medición o tabla. El buscador funciona dentro de Yornis y no envía tu consulta a la nube.", style="Caption.TLabel", wraplength=760, justify="left").pack(anchor="w", fill="x", pady=(2, 10))
+    ttk.Label(right, text="Busca una tarea, análisis, medición o tabla. El buscador funciona dentro de YOM DENTAL y no envía tu consulta a la nube.", style="Caption.TLabel", wraplength=760, justify="left").pack(anchor="w", fill="x", pady=(2, 10))
     search_row = ttk.Frame(right)
     search_row.pack(fill="x")
     search = ttk.Entry(search_row, textvariable=search_var, font=("Segoe UI", 11))
