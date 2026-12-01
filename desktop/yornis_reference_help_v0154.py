@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-# Offline, native-Tk reference tables for Yornis v0.15.4.
+# Offline, native-Tk reference tables for YOM DENTAL v0.15.4.
 # Native text is used intentionally so labels stay sharp on HiDPI monitors.
 
 DISCLAIMER = (
@@ -250,7 +250,7 @@ def open_reference_help(root, initial: str | None = None) -> None:
 
     validate_tables()
     win = tk.Toplevel(root)
-    win.title("Yornis · Ayuda · Tablas de referencia")
+    win.title("YOM DENTAL · Ayuda · Tablas de referencia")
     win.transient(root)
     _display_quality(win)
 
