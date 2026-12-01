@@ -16,7 +16,7 @@ class Launcher(previous.Launcher):
 
     def __init__(self):
         super().__init__()
-        self.title("YOM Dental · Cefalometría")
+        self.title("YOM DENTAL")
         try:
             screen_w = max(980, int(self.winfo_screenwidth()) - 64)
             screen_h = max(700, int(self.winfo_screenheight()) - 110)
