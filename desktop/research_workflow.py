@@ -1,5 +1,5 @@
 from __future__ import annotations
-import csv, json, shutil, sqlite3, sys
+import csv, json, math, shutil, sqlite3, sys
 from datetime import datetime
 from pathlib import Path
 import tkinter as tk
@@ -7,8 +7,8 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 
 HOST=None
 ORIG={}
-INCLUSION=['Radiografía lateral de cráneo disponible','Edad cronológica disponible','Sexo registrado disponible','Calidad radiográfica suficiente para localizar landmarks','Anatomía de interés completamente visible','Radiografía sin deformación geométrica evidente','Calibración disponible cuando se requieran medidas lineales']
-EXCLUSION=['Calidad radiográfica insuficiente','Movimiento, desenfoque o artefactos','Anatomía incompleta o fuera del campo','Landmarks requeridos no localizables','Calibración imposible cuando es necesaria','Radiografía duplicada','Edad fuera del rango del protocolo','Sexo fuera del protocolo','Alteración anatómica fuera de criterios']
+INCLUSION=['Radiografía lateral de cráneo disponible','Edad cronológica disponible','Sexo registrado disponible','Calidad radiográfica suficiente para localizar landmarks','Anatomía de interés completamente visible','Radiografía sin deformación geométrica evidente','Calibración individual obligatoria de cada radiografía antes de colocar landmarks']
+EXCLUSION=['Calidad radiográfica insuficiente','Movimiento, desenfoque o artefactos','Anatomía incompleta o fuera del campo','Landmarks requeridos no localizables','No fue posible calibrar individualmente la radiografía','Radiografía duplicada','Edad fuera del rango del protocolo','Sexo fuera del protocolo','Alteración anatómica fuera de criterios']
 REASONS=['Calidad radiográfica insuficiente','No fue posible localizar uno o más puntos requeridos','Movimiento / desenfoque / artefactos','Anatomía incompleta o fuera del campo','Calibración imposible','Radiografía duplicada','No cumple edad del protocolo','No cumple sexo del protocolo','Otro motivo metodológico']
 SPECIAL={'Sassouni':['Arquitectura de cuatro planos'],'CVM C2–C4':['Estadio CVM registrado']}
 SASS_POINTS=['Sella inf.','ACB post.','ACB ant.','PNS','ANS','Sass Oc post.','Sass Oc ant.','Mand base post.','Mand base ant.','N','Me','FE','U1i','Pg','Sp','Go']
@@ -163,7 +163,13 @@ def evaluate_research_eligibility(self):
     if sex=='female' and not p.get('include_female',True):reasons.append('Sexo fuera del protocolo')
     missing=[k for k in self.landmarks if k not in self.points]
     if missing:reasons.append(f'Landmarks faltantes: {len(missing)}')
-    if any(m.unit=='mm' for m in active_measurements(self)) and not self.mm_per_px:reasons.append('Falta calibración para mediciones lineales')
+    try:
+        calibration_scale=float(getattr(self,'mm_per_px',None))
+    except (TypeError,ValueError,OverflowError):
+        calibration_scale=None
+    calibration_completed=bool(getattr(self,'_yomdental_image_calibrated_v0164',False))
+    if not calibration_completed or calibration_scale is None or not math.isfinite(calibration_scale) or calibration_scale<=0:
+        reasons.append('Falta calibración individual de esta radiografía antes del análisis')
     complete,miss=research_completion(self)
     if miss:reasons.append(f'Resultados faltantes: {len(miss)}')
     if any(x.startswith('Edad') or x.startswith('Sexo') for x in reasons):return 'excluded',reasons
