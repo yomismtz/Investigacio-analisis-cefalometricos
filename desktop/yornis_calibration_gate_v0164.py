@@ -90,8 +90,6 @@ def install_individual(classic_class) -> None:
     original_start = getattr(classic_class, "start_calibration", None)
     original_finish = getattr(classic_class, "finish_calibration", None)
     original_calculate = getattr(classic_class, "calculate", None)
-    if not all(callable(method) for method in (original_load, original_start, original_finish, original_calculate)):
-        raise RuntimeError("YOM DENTAL calibration guard could not install: the active image/calibration/analysis methods are incomplete.")
 
     if callable(original_load):
         def load_image_file(self, *args, **kwargs):
