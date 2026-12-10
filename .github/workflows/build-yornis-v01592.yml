@@ -169,7 +169,7 @@ jobs:
 
           chorus_sources = []
           manifest = {
-              'product': 'YOM Dental · Cefalometría', 'version': '0.16.8', 'offline': True,
+              'product': 'YOM Dental · Cefalometría', 'version': '0.16.9', 'offline': True,
               'source': 'Thirteen active palette recordings from assets/bird-palettes/sounds',
               'format': 'WAV PCM signed 16-bit mono 44100 Hz',
               'palette_audio': 'Full uploaded recording',
@@ -227,26 +227,28 @@ jobs:
           print('All audio decoded, volume-scaled, validated and ready for offline packaging')
           '@ | python -
 
-      - name: Apply YOM DENTAL logo and Windows icon
+      - name: Build complete multi-resolution YOM DENTAL icon
         shell: pwsh
         run: |
           @'
           from pathlib import Path
-          from PIL import Image, ImageFile
-          source = Path('desktop/assets/yom_dental_logo.png')
-          assert source.is_file() and source.stat().st_size > 5000, 'Missing transparent YOM Dental logo'
-          # The uploaded PNG contains a damaged IDAT stream. Pillow's tolerant
-          # decoder salvages the valid image rows while preserving RGBA alpha.
-          ImageFile.LOAD_TRUNCATED_IMAGES = True
+          from PIL import Image
+          source = Path('desktop/assets/yom_dental_icon_source.png')
+          assert source.is_file() and source.stat().st_size > 5000, 'Missing complete YOM Dental icon source'
           with Image.open(source) as source_image:
               source_image.load()
               logo = source_image.convert('RGBA')
-          assert logo.size == (128, 128), f'Unexpected YOM Dental logo dimensions: {logo.size}'
-          assert logo.getchannel('A').getextrema()[0] < 255, 'YOM Dental logo lost transparent background'
-          # Preserve transparency in the application splash/logo and Windows icon.
+          assert logo.size == (128, 128), f'Unexpected icon-source dimensions: {logo.size}'
+          alpha = logo.getchannel('A')
+          assert alpha.getextrema()[0] < 255, 'Icon source must preserve transparent pixels'
+          assert alpha.getbbox() is not None, 'Icon source is blank'
+          # Create the app's image asset and a real multi-size Windows ICO.
           logo.resize((512, 512), Image.Resampling.LANCZOS).save('desktop/assets/yom_dental_logo_app.png')
-          logo.save('desktop/assets/yom_dental.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])
-          print('YOM DENTAL transparent logo decoded and applied to app branding and Windows icon')
+          logo.save('desktop/assets/yom_dental.ico', format='ICO',
+                    sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          with Image.open('desktop/assets/yom_dental.ico') as ico:
+              assert ico.size in ((16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256))
+          print('Complete transparent YOM DENTAL identity written to all Windows icon sizes')
           '@ | python -
 
       - name: Compile all desktop modules
@@ -261,7 +263,7 @@ jobs:
         shell: pwsh
         run: python -m unittest discover -s desktop/tests -p "test_*.py" -v
 
-      - name: v0.16.8 YOM Dental branding, guided calibration and clinical audit
+      - name: v0.16.9 YOM Dental branding, guided calibration and clinical audit
         shell: pwsh
         run: |
           @'
@@ -270,6 +272,7 @@ jobs:
           import yornis_desktop_v01592 as app
           import yomceph_desktop_v130_classic as active_classic
           assert getattr(active_classic.YomCephClassic, '_yornis_calibration_gate_v0164', False), 'Mandatory per-radiograph calibration guard is not installed in the active classic workflow'
+          assert getattr(active_classic.YomCephClassic, '_yomdental_workspace_ui_v0169', False), 'Zoom and in-list calibration controls are not installed in the active classic workflow'
           import yornis_bird_signature_v01592 as sounds
           import yornis_startup_audio_v0159 as startup_sounds
           import yornis_theme
@@ -280,7 +283,7 @@ jobs:
           import yornis_measurement_corrections_v0166 as measurement_corrections
           measurement_corrections.install()
           import classic_engine as engine
-          assert app.APP_VERSION.startswith('0.16.8')
+          assert app.APP_VERSION.startswith('0.16.9')
           assert research_db.APP_DIR.name == 'Yornis'  # Preserve the existing user-data location
           assert research_db.DB_PATH.name == 'yornis_research.sqlite3'
           check_source = "class YomCephClassic: pass\nlabel = 'YOMCEPH'"
@@ -311,7 +314,7 @@ jobs:
                           assert wav.getnframes() > sounds.SAMPLE_RATE // 5
           assert len(list(Path('desktop/assets/bird_audio').glob('*.wav'))) == 65
           assert len(list(Path('desktop/assets/bird_startup_audio').glob('*.wav'))) == 70  # 65 bird clips + 5 mixed chorus volumes
-          print('YOM DENTAL v0.16.8 THIRTEEN ORIGINAL RECORDINGS + OFFLINE AUDIO + CLINICAL AUDIT OK')
+          print('YOM DENTAL v0.16.9 THIRTEEN ORIGINAL RECORDINGS + OFFLINE AUDIO + CLINICAL AUDIT OK')
           '@ | python -
 
       - name: GUI scrollbar + HiDPI smoke test
@@ -369,7 +372,7 @@ jobs:
               image = make_avatar_photo(l, 64, bird)
               assert image.width() > 0 and image.height() > 0
           l.destroy()
-          print('YOM DENTAL v0.16.8 THIRTEEN PALETTES + OFFLINE GUI OK')
+          print('YOM DENTAL v0.16.9 THIRTEEN PALETTES + OFFLINE GUI OK')
           '@ | python -
 
       - name: Build application
@@ -387,7 +390,7 @@ jobs:
           --hidden-import yornis_spss_v015 --hidden-import yornis_visual_report_v015 --hidden-import yornis_export_ui_v015 --hidden-import yornis_backup_v015 --hidden-import yornis_backup_ui_v015
           --hidden-import yornis_clinical_audit_v0151 --hidden-import yornis_cervical_v0152 --hidden-import yornis_alignment_v0152 --hidden-import yornis_display_v0152 --hidden-import yornis_ceph_quality_v0153 --hidden-import yornis_audit_hardening_v0154
           --hidden-import yornis_reference_help_v0154 --hidden-import yornis_reference_help_v0154_all --hidden-import yornis_evidence_v0155 --hidden-import yornis_quality_ui_v0156 --hidden-import yornis_reference_help_v0156
-          --hidden-import yornis_quality_ui_v0157 --hidden-import yornis_virtual_assistant_v0157 --hidden-import yornis_quality_ui_v0158 --hidden-import yornis_startup_audio_v0159 --hidden-import yornis_desktop_v0159 --hidden-import yornis_desktop_v01591 --hidden-import yornis_bird_signature_v01592 --hidden-import yornis_modern_ui_v0160 --hidden-import yornis_calibration_gate_v0164
+          --hidden-import yornis_quality_ui_v0157 --hidden-import yornis_virtual_assistant_v0157 --hidden-import yornis_quality_ui_v0158 --hidden-import yornis_startup_audio_v0159 --hidden-import yornis_desktop_v0159 --hidden-import yornis_desktop_v01591 --hidden-import yornis_bird_signature_v01592 --hidden-import yornis_modern_ui_v0160 --hidden-import yornis_calibration_gate_v0164 --hidden-import yornis_workspace_ui_v0169
           --collect-all PIL --collect-all pymupdf --collect-all reportlab --collect-all openpyxl --collect-all pyzipper --collect-all ttkbootstrap
           --add-data "desktop/assets/yom_dental_logo_app.png;." --add-data "desktop/assets/yom_dental.ico;." --add-data "desktop/assets/birds;assets/birds" --add-data "desktop/assets/brand-logos;assets/brand-logos" --add-data "assets/bird-palettes/sounds;bird-palettes/sounds" --add-data "desktop/assets/bird_audio;assets/bird_audio" --add-data "desktop/assets/bird_startup_audio;assets/bird_startup_audio"
           desktop/yornis_desktop_v01592.py
@@ -415,24 +418,24 @@ jobs:
           choco install innosetup --no-progress -y
           New-Item -ItemType Directory -Force -Path dist-installer-yom-dental | Out-Null
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'desktop\Yornis_v01592.iss'
-          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.8.exe'
+          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe'
           if(!(Test-Path $setup)){throw 'Installer missing'}
-          Compress-Archive -Path 'dist\YOM DENTAL\*' -DestinationPath dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.8_Portable.zip -Force
+          Compress-Archive -Path 'dist\YOM DENTAL\*' -DestinationPath dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.9_Portable.zip -Force
 
       - name: Checksums
         shell: pwsh
         run: |
-          $a=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_Setup_v0.16.8.exe -Algorithm SHA256
-          $b=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.8_Portable.zip -Algorithm SHA256
-          "$($a.Hash.ToLower())  YOM_Dental_Cefalometria_Setup_v0.16.8.exe" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii
-          "$($b.Hash.ToLower())  YOM_Dental_Cefalometria_v0.16.8_Portable.zip" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii -Append
+          $a=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_Setup_v0.16.9.exe -Algorithm SHA256
+          $b=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.9_Portable.zip -Algorithm SHA256
+          "$($a.Hash.ToLower())  YOM_Dental_Cefalometria_Setup_v0.16.9.exe" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii
+          "$($b.Hash.ToLower())  YOM_Dental_Cefalometria_v0.16.9_Portable.zip" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii -Append
 
       - uses: actions/upload-artifact@v4
         with:
-          name: YOM-Dental-Cefalometria-v0.16.8-Windows-x64
+          name: YOM-Dental-Cefalometria-v0.16.9-Windows-x64
           path: |
-            dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.8.exe
-            dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.8_Portable.zip
+            dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe
+            dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.9_Portable.zip
             dist-installer-yom-dental/SHA256SUMS.txt
 
 
@@ -443,27 +446,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           @'
-          YOM DENTAL v0.16.8 · Identidad + calibración guiada
+          YOM DENTAL v0.16.9 · Identidad + calibración guiada
 
           - Interfaz modernizada con ttkbootstrap 2.2.7.
           - Botones, controles, tablas, pestañas y campos con estilo plano y espaciado moderno.
           - Las trece paletas de aves mantienen sus colores y actualizan los controles en tiempo real.
           - Sistema visual aplicado al lanzador, caso individual e investigación.
           - 106 mediciones cefalométricas y 17 tablas de referencia conservadas.
-          - Calibración por radiografía y control de confianza de landmarks conservados.
+          - Zoom visible (+, −, 100% y Ajustar), rueda centrada en el cursor y desplazamiento sin alterar coordenadas de la radiografía.
+          - Calibración 1 y Calibración 2 integradas al inicio de Puntos anatómicos, con distancia real en mm y escala individual por radiografía.
+          - Bloqueo de landmarks fuera de la imagen y corrección de coordenadas al arrastrar puntos.
+          - Icono de Windows completo, transparente y multirresolución en el EXE, instalador y ventana.
           - Trece grabaciones originales de aves, con sonido completo al cambiar de paleta y fragmentos cortos de inicio, incluidos para uso sin conexión.
-          - Fórmulas, geometría, base de datos y lógica clínica sin cambios.
+          - Fórmulas cefalométricas, 106 mediciones y 17 tablas de referencia conservadas.
           '@ | Set-Content -Encoding utf8 release-notes.md
 
-          $tag='v0.16.8'
-          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.8.exe'
-          $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.8_Portable.zip'
+          $tag='v0.16.9'
+          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe'
+          $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.9_Portable.zip'
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
 
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $setup $portable $sums --clobber
-            gh release edit $tag --title "YOM DENTAL v0.16.8 · Identidad + calibración guiada" --notes-file release-notes.md --latest
+            gh release edit $tag --title "YOM DENTAL v0.16.9 · Identidad + calibración guiada" --notes-file release-notes.md --latest
           } else {
-            gh release create $tag $setup $portable $sums --target $env:GITHUB_SHA --title "YOM DENTAL v0.16.8 · Identidad + calibración guiada" --notes-file release-notes.md --latest
+            gh release create $tag $setup $portable $sums --target $env:GITHUB_SHA --title "YOM DENTAL v0.16.9 · Identidad + calibración guiada" --notes-file release-notes.md --latest
           }

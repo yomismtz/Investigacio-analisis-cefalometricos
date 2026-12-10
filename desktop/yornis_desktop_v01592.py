@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import yornis_desktop_v01591 as previous
 import yornis_modern_ui_v0160 as modern_ui
-import yornis_viewport_v0165 as viewport_ui
 import yornis_launcher_preferences_v0167 as launcher_preferences
+import yornis_workspace_ui_v0169 as workspace_ui
 
-viewport_ui.install()
 modern_ui.install()
 
-APP_VERSION = "0.16.8 Identidad YOM Dental · Cefalometría"
+APP_VERSION = "0.16.9 Zoom + calibración integrada · Identidad YOM Dental"
 
 
 class Launcher(previous.Launcher):
@@ -17,6 +16,7 @@ class Launcher(previous.Launcher):
     def __init__(self):
         super().__init__()
         self.title("YOM DENTAL")
+        workspace_ui.apply_window_icon(self)
         try:
             screen_w = max(980, int(self.winfo_screenwidth()) - 64)
             screen_h = max(700, int(self.winfo_screenheight()) - 110)

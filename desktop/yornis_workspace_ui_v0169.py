@@ -81,6 +81,11 @@ def _apply_window_icon(app):
             pass
 
 
+def apply_window_icon(app):
+    """Apply the complete multi-resolution YOM DENTAL icon to a Tk root."""
+    _apply_window_icon(app)
+
+
 def _refresh_calibration_list(app):
     app.point_list.delete(0, "end")
     completed = _valid_scale(app)
@@ -218,6 +223,7 @@ def install_individual(classic_class):
     original_left = getattr(classic_class, "build_left_panel", None)
     original_canvas = getattr(classic_class, "build_canvas", None)
     original_start = getattr(classic_class, "start_calibration", None)
+    original_load = getattr(classic_class, "load_image_file", None)
     original_refresh = getattr(classic_class, "refresh_point_list", None)
     original_guide = getattr(classic_class, "update_point_guide", None)
     original_select = getattr(classic_class, "on_list_select", None)
@@ -234,6 +240,19 @@ def install_individual(classic_class):
             original_init(self, *args, **kwargs)
             _apply_window_icon(self)
         classic_class.__init__ = init_with_icon
+
+    if callable(original_load):
+        def load_image_file(self, *args, **kwargs):
+            # A new radiograph always starts with an empty distance field and
+            # its own calibration workflow; never reuse a prior image's scale.
+            variable = getattr(self, "_yom_calibration_mm_var_v0169", None)
+            try:
+                variable.set("")
+            except Exception:
+                pass
+            self._yom_calibration_step_v0169 = 0
+            return original_load(self, *args, **kwargs)
+        classic_class.load_image_file = load_image_file
 
     if callable(original_start):
         def start_calibration(self, *args, **kwargs):

@@ -17,12 +17,11 @@ class RadiographViewportTests(unittest.TestCase):
         viewport.install()
         self.assertTrue(viewport._INSTALLED)
 
-    def test_only_large_image_canvases_get_viewport_bars(self):
+    def test_global_scrollbars_are_not_attached_to_radiograph_canvas(self):
         source = Path(viewport.__file__).read_text(encoding="utf-8")
-        self.assertIn("(bounds[2] - bounds[0]) >= 600", source)
-        self.assertIn("(bounds[3] - bounds[1]) >= 400", source)
-        self.assertIn('orient="horizontal"', source)
-        self.assertIn('orient="vertical"', source)
+        self.assertNotIn("Canvas.create_image =", source)
+        self.assertNotIn("xview_scroll", source)
+        self.assertNotIn("yview_scroll", source)
 
     def test_magnifier_has_larger_minimum_and_geometry(self):
         source = Path(viewport.__file__).read_text(encoding="utf-8")
