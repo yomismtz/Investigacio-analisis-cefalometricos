@@ -104,7 +104,7 @@ def _refresh_calibration_list(app):
         selected = step - 1
     else:
         count = len(getattr(app, "landmarks", []))
-        selected = 2 + min(max(0, int(getattr(app, "current_index", 0))), max(0, count - 1))
+        selected = (2 + min(max(0, int(getattr(app, "current_index", 0))), count - 1)) if count else 0
     if app.point_list.size():
         selected = min(selected, app.point_list.size() - 1)
         app.point_list.selection_clear(0, "end")
@@ -217,6 +217,7 @@ def install_individual(classic_class):
     original_init = getattr(classic_class, "__init__", None)
     original_left = getattr(classic_class, "build_left_panel", None)
     original_canvas = getattr(classic_class, "build_canvas", None)
+    original_start = getattr(classic_class, "start_calibration", None)
     original_refresh = getattr(classic_class, "refresh_point_list", None)
     original_guide = getattr(classic_class, "update_point_guide", None)
     original_select = getattr(classic_class, "on_list_select", None)
@@ -233,6 +234,18 @@ def install_individual(classic_class):
             original_init(self, *args, **kwargs)
             _apply_window_icon(self)
         classic_class.__init__ = init_with_icon
+
+    if callable(original_start):
+        def start_calibration(self, *args, **kwargs):
+            if not getattr(self, "image", None):
+                try:
+                    messagebox.showinfo("YOM DENTAL", "Primero abra una radiografía.", parent=self)
+                except Exception:
+                    _set_status(self, "Primero abra una radiografía.")
+                return None
+            # The distance field and two visible rows replace the old modal prompt.
+            return _begin_calibration(self)
+        classic_class.start_calibration = start_calibration
 
     if callable(original_left):
         def build_left_panel(self, *args, **kwargs):
