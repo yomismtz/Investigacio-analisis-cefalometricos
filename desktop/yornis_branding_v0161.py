@@ -25,9 +25,9 @@ def rebrand_classic_source(source: str) -> str:
             string_token_types.add(fstring_middle)
         if token.type in string_token_types:
             value = _BRAND_RE.sub(_brand_case, token.string)
-            value = re.sub(r"(?i)\bcalibrar\s+mm\b", "Calibrar radiografía", value)
-            value = re.sub(r"(?i)\bcalibrate\s+mm\b", "Calibrate radiograph", value)
-            value = re.sub(r"(?i)(?:yornis|yomceph)_logo\.png", "yom_dental_logo.png", value)
+            value = re.sub(r"(?i)\\bcalibrar\\s+mm\\b", "Calibrar radiografía", value)
+            value = re.sub(r"(?i)\\bcalibrate\\s+mm\\b", "Calibrate radiograph", value)
+            value = re.sub(r"(?i)(?:yornis|yomceph)_logo\\.png", "yom_dental_logo.png", value)
             token = token._replace(string=value)
         rewritten.append(token)
     return tokenize.untokenize(rewritten)
@@ -39,7 +39,8 @@ CALIBRATION_POINT_LABELS = ("Punto calibración 1", "Punto calibración 2")
 CALIBRATION_PROMPT_ES = (
     "CALIBRACIÓN EN DOS PASOS · PUNTOS DE CALIBRACIÓN\\n\\n"
     "1. Escribe la distancia REAL en milímetros entre dos referencias visibles "
-    "de la radiografía (por ejemplo, 25 mm).\\n"
+    "de la radiografía. El valor inicial sugerido es 10 mm (1 cm); confirma que "
+    "la referencia realmente mida 1 cm o cambia el valor si mide otra distancia.\\n"
     "2. Pulsa Aceptar. Después marca en la radiografía, en este orden:\\n"
     "   • Punto calibración 1: primer extremo de la distancia conocida.\\n"
     "   • Punto calibración 2: segundo extremo de ESA MISMA distancia.\\n\\n"
@@ -63,6 +64,8 @@ def install_calibration_prompt() -> None:
 
     def askfloat(title, prompt, *args, **kwargs):
         title, prompt = calibration_dialog_copy(str(title or ""), str(prompt or ""))
+        if _CALIBRATION_TITLE_RE.search(f"{title or ''} {prompt or ''}"):
+            kwargs.setdefault("initialvalue", 10.0)
         return original(title, prompt, *args, **kwargs)
 
     askfloat._yom_dental_calibration_prompt = True
