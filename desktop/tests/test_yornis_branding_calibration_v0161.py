@@ -48,7 +48,8 @@ icon = "yomceph_logo.png"
         self.assertIn("Punto calibración 2", prompt)
         self.assertIn("primer extremo", prompt)
         self.assertIn("segundo extremo", prompt)
-        self.assertIn("25 mm", prompt)
+        self.assertIn("10 mm (1 cm)", prompt)
+        self.assertIn("cambia el valor si mide otra distancia", prompt)
         self.assertIn("No son landmarks cefalométricos", prompt)
 
     def test_research_storage_uses_yornis_identity(self):
