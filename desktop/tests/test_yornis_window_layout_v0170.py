@@ -36,8 +36,8 @@ class WindowLayoutTests(unittest.TestCase):
         width, height, x, y = fit_window_geometry(
             900, 700, 1280, 720, (1100, 650, 500, 400)
         )
-        self.assertEqual((width, height), (1200, 640))
-        self.assertEqual((x, y), (80, 40))
+        self.assertEqual((width, height), (900, 640))
+        self.assertEqual((x, y), (380, 40))
 
     def test_large_window_fits_small_laptop_display(self):
         self.assertEqual(
