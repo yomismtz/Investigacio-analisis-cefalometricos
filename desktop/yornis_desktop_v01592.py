@@ -6,7 +6,6 @@ import yornis_launcher_preferences_v0167 as launcher_preferences
 import yornis_workspace_ui_v0169 as workspace_ui
 import yornis_window_layout_v0170 as window_layout
 
-window_layout.install()
 modern_ui.install()
 window_layout.install()
 
@@ -46,7 +45,6 @@ launcher_preferences.install(Launcher)
 
 
 def main():
-    window_layout.install()
     previous.Launcher = Launcher
     previous.APP_VERSION = APP_VERSION
     previous.main()
