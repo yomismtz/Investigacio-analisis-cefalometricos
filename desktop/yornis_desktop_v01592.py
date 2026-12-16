@@ -4,7 +4,9 @@ import yornis_desktop_v01591 as previous
 import yornis_modern_ui_v0160 as modern_ui
 import yornis_launcher_preferences_v0167 as launcher_preferences
 import yornis_workspace_ui_v0169 as workspace_ui
+import yornis_window_layout_v0170 as window_layout
 
+window_layout.install()
 modern_ui.install()
 
 APP_VERSION = "0.16.9 Zoom + calibración integrada · Identidad YOM Dental"
