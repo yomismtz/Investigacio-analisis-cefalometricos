@@ -72,8 +72,9 @@ def install() -> None:
         try:
             screen_w, screen_h = self.winfo_screenwidth(), self.winfo_screenheight()
             safe_w, safe_h = max(320, screen_w - 80), max(240, screen_h - 80)
-            width = min(int(width if width is not None else 1), safe_w)
-            height = min(int(height if height is not None else 1), safe_h)
+            current_w, current_h = original_minsize(self)
+            width = min(int(width if width is not None else current_w), safe_w)
+            height = min(int(height if height is not None else current_h), safe_h)
         except (tk.TclError, AttributeError, TypeError, ValueError):
             pass
         return original_minsize(self, width, height)
