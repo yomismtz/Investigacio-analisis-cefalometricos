@@ -4,7 +4,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+HERE = Path(__file__).resolve().parents[1]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
 from yornis_window_layout_v0170 import fit_window_geometry
 
 
@@ -35,6 +38,30 @@ class WindowLayoutTests(unittest.TestCase):
         )
         self.assertEqual((width, height), (1200, 640))
         self.assertEqual((x, y), (80, 40))
+
+    def test_large_window_fits_small_laptop_display(self):
+        self.assertEqual(
+            fit_window_geometry(1380, 900, 800, 600),
+            (720, 520, 40, 40),
+        )
+
+    def test_dialog_is_centered_relative_to_parent_bounds(self):
+        self.assertEqual(
+            fit_window_geometry(
+                700, 500, 1920, 1080, parent_bounds=(100, 80, 900, 700)
+            ),
+            (700, 500, 200, 180),
+        )
+
+    def test_negative_parent_origin_never_places_window_offscreen(self):
+        width, height, x, y = fit_window_geometry(
+            600, 400, 1920, 1080, parent_bounds=(-1600, 100, 800, 600)
+        )
+        self.assertEqual((width, height), (600, 400))
+        self.assertGreaterEqual(x, 0)
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(x + width, 1920)
+        self.assertLessEqual(y + height, 1080)
 
 
 if __name__ == "__main__":
