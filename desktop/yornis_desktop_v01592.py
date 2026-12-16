@@ -45,6 +45,7 @@ launcher_preferences.install(Launcher)
 
 
 def main():
+    window_layout.install()
     previous.Launcher = Launcher
     previous.APP_VERSION = APP_VERSION
     previous.main()
