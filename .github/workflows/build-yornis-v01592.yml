@@ -292,7 +292,8 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import hashlib, sys
+          import hashlib, json, os, sys
+          from pathlib import Path
           sys.path.insert(0, 'desktop')
           import yornis_desktop_v01592 as app
           import yomceph_desktop_v130_classic as active_classic
@@ -309,6 +310,13 @@ jobs:
           measurement_corrections.install()
           import classic_engine as engine
           assert app.APP_VERSION.startswith('0.16.10')
+          build_info = json.loads(Path('desktop/build_info.json').read_text(encoding='utf-8-sig'))
+          assert build_info['version'] == '0.16.10'
+          assert build_info['source_commit'] == os.environ['GITHUB_SHA']
+          assert build_info['workflow_run_id'] == os.environ['GITHUB_RUN_ID']
+          installer = Path('desktop/Yornis_v01592.iss').read_text(encoding='utf-8')
+          assert 'ShowLanguageDialog=yes' in installer
+          assert 'Name: "english"' in installer and 'Name: "spanish"' in installer
           assert research_db.APP_DIR.name == 'Yornis'  # Preserve the existing user-data location
           assert research_db.DB_PATH.name == 'yornis_research.sqlite3'
           check_source = "class YomCephClassic: pass\nlabel = 'YOMCEPH'"
@@ -487,6 +495,12 @@ jobs:
           - Bloqueo de landmarks fuera de la imagen y corrección de coordenadas al arrastrar puntos.
           - Icono de Windows completo, transparente y multirresolución en el EXE, instalador y ventana.
           - Trece grabaciones originales de aves, con sonido completo al cambiar de paleta y fragmentos cortos de inicio, incluidos para uso sin conexión.
+          - Motor cefalométrico en Python legible; se conserva la lógica de cálculo.
+          - Respaldos de investigación AES con manifiesto SHA-256, integridad SQLite y restauración a una carpeta separada.
+          - Instantáneas automáticas antes de migraciones de esquema.
+          - Ventanas de Referencias y Asistente singleton; se evitan diálogos duplicados y colisiones de atajos.
+          - Instalador con selector explícito de inglés y español.
+          - Manifiesto de compilación vinculado al commit y checksums de los artefactos.
           - Fórmulas cefalométricas, 106 mediciones y 17 tablas de referencia conservadas.
           '@ | Set-Content -Encoding utf8 release-notes.md
 
@@ -496,6 +510,14 @@ jobs:
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
           $buildInfo='dist-installer-yom-dental/BUILD_INFO.json'
 
+          git fetch --tags origin
+          $existingTag = git tag --list $tag
+          if ($existingTag) {
+            $tagCommit = (git rev-parse "refs/tags/$tag^{commit}").Trim()
+            if ($tagCommit -ne $env:GITHUB_SHA) {
+              throw "Release tag $tag already points to $tagCommit, not this build commit $env:GITHUB_SHA. Refusing to overwrite release assets."
+            }
+          }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $setup $portable $sums $buildInfo --clobber
