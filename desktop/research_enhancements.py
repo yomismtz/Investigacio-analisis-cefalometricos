@@ -56,27 +56,9 @@ def _case_criteria_values(self: ResearchDB, case_id: int) -> dict[int, bool]:
 
 
 def _backup_study_consistent(self: ResearchDB, study_id: int, target_zip: str | Path) -> str:
-    """Create an SQLite-consistent snapshot even while WAL/autosave is active."""
-    target_zip = str(target_zip)
-    study_folder = RESEARCH_DIR / f"study_{study_id:04d}"
-    with tempfile.TemporaryDirectory(prefix="yornis_backup_") as td:
-        snapshot = Path(td) / "yornis_research.sqlite3"
-        src = sqlite3.connect(self.db_path)
-        dst = sqlite3.connect(snapshot)
-        try:
-            src.backup(dst)
-            dst.commit()
-        finally:
-            dst.close()
-            src.close()
-        with zipfile.ZipFile(target_zip, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(snapshot, arcname="database/yornis_research.sqlite3")
-            if study_folder.exists():
-                for p in study_folder.rglob("*"):
-                    if p.is_file():
-                        z.write(p, arcname=str(Path("study_files") / p.relative_to(study_folder)))
-    self.audit(study_id, "backup_created", target=target_zip, sqlite_snapshot=True)
-    return target_zip
+    """Create a consistent, hash-verified legacy-compatible ZIP backup."""
+    from yornis_backup_v015 import create_backup
+    return create_backup(self, study_id, target_zip)
 
 
 def export_excel_with_landmarks(db: ResearchDB, study_id: int, protocol: dict, path: str) -> str:
@@ -246,6 +228,6 @@ def install(workspace_class=None):
         old_bindings = workspace_class._bindings
         def bindings_with_checklist(self):
             old_bindings(self)
-            self.bind("<Control-k>", lambda e: self.case_checklist_dialog())
+            self.bind("<Control-Shift-k>", lambda e: self.case_checklist_dialog())
         workspace_class._bindings = bindings_with_checklist
     _INSTALLED = True

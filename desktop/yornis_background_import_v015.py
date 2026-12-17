@@ -7,7 +7,15 @@ _INSTALLED=False
 
 def run_import(app,paths,metadata=None):
     if not paths:return
-    w=tk.Toplevel(app);w.title(app.T('Importando radiografías','Importing radiographs'));w.transient(app);w.grab_set();w.geometry('520x190');cancel=threading.Event();text=tk.StringVar(value='0 / 0');detail=tk.StringVar(value=app.T('Preparando…','Preparing…'));bar=ttk.Progressbar(w,mode='determinate');ttk.Label(w,textvariable=text,font=('Segoe UI',13,'bold')).pack(pady=(18,5));bar.pack(fill='x',padx=22,pady=5);ttk.Label(w,textvariable=detail).pack(pady=4);ttk.Button(w,text=app.T('Cancelar','Cancel'),command=cancel.set).pack(pady=8)
+    existing = getattr(app, "_yornis_import_window_v015", None)
+    try:
+        if existing is not None and existing.winfo_exists():
+            existing.lift(); existing.focus_force(); return
+    except Exception:
+        app._yornis_import_window_v015 = None
+    w=tk.Toplevel(app); app._yornis_import_window_v015=w
+    w.bind("<Destroy>", lambda event: setattr(app, "_yornis_import_window_v015", None) if event.widget is w else None, add="+")
+    w.title(app.T('Importando radiografías','Importing radiographs'));w.transient(app);w.grab_set();w.geometry('520x190');cancel=threading.Event();text=tk.StringVar(value='0 / 0');detail=tk.StringVar(value=app.T('Preparando…','Preparing…'));bar=ttk.Progressbar(w,mode='determinate');ttk.Label(w,textvariable=text,font=('Segoe UI',13,'bold')).pack(pady=(18,5));bar.pack(fill='x',padx=22,pady=5);ttk.Label(w,textvariable=detail).pack(pady=4);ttk.Button(w,text=app.T('Cancelar','Cancel'),command=cancel.set).pack(pady=8)
     def progress(i,total,result):
         def ui():bar['maximum']=max(1,total);bar['value']=i;text.set(f'{i} / {total}');detail.set(app.T(f'Agregadas {result.added} · duplicadas {result.duplicates} · omitidas {result.skipped}',f'Added {result.added} · duplicates {result.duplicates} · skipped {result.skipped}'))
         app.after(0,ui)

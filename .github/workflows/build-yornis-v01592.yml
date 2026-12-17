@@ -25,6 +25,29 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Stamp reproducible build provenance
+        shell: pwsh
+        run: |
+          $info = @{
+            product = 'YOM DENTAL'
+            version = '0.16.10'
+            source_commit = $env:GITHUB_SHA
+            source_ref = $env:GITHUB_REF
+            workflow_run_id = $env:GITHUB_RUN_ID
+            run_attempt = $env:GITHUB_RUN_ATTEMPT
+            built_at_utc = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $info | ConvertTo-Json -Depth 4 | Set-Content desktop/build_info.json -Encoding utf8
+          @"
+          Product: YOM DENTAL
+          Version: 0.16.10
+          Commit: $env:GITHUB_SHA
+          Ref: $env:GITHUB_REF
+          Workflow run: $env:GITHUB_RUN_ID
+          Attempt: $env:GITHUB_RUN_ATTEMPT
+          "@ | Set-Content BUILD_SOURCE_REF.txt -Encoding utf8
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -38,13 +61,15 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          from shutil import copy2
+          from shutil import copy2, rmtree
           icons = Path('assets/bird-palettes/icons')
           logos = Path('assets/bird-palettes/brand-logos')
           icon_target = Path('desktop/assets/birds')
           logo_target = Path('desktop/assets/brand-logos')
-          icon_target.mkdir(parents=True, exist_ok=True)
-          logo_target.mkdir(parents=True, exist_ok=True)
+          for target in (icon_target, logo_target):
+              if target.exists():
+                  rmtree(target)
+              target.mkdir(parents=True, exist_ok=True)
           icon_mapping = {
               'Agaporni': ('Agapornis colorido en rama (1).png', 'Agaporni.png'),
               'Tucán': ('Tucán colorido de estilo mascotín.png', 'Tucan.png'),
@@ -169,7 +194,7 @@ jobs:
 
           chorus_sources = []
           manifest = {
-              'product': 'YOM Dental · Cefalometría', 'version': '0.16.9', 'offline': True,
+              'product': 'YOM Dental · Cefalometría', 'version': '0.16.10', 'offline': True,
               'source': 'Thirteen active palette recordings from assets/bird-palettes/sounds',
               'format': 'WAV PCM signed 16-bit mono 44100 Hz',
               'palette_audio': 'Full uploaded recording',
@@ -263,11 +288,12 @@ jobs:
         shell: pwsh
         run: python -m unittest discover -s desktop/tests -p "test_*.py" -v
 
-      - name: v0.16.9 YOM Dental branding, guided calibration and clinical audit
+      - name: v0.16.10 YOM Dental branding, guided calibration and clinical audit
         shell: pwsh
         run: |
           @'
-          import hashlib, sys
+          import hashlib, json, os, sys
+          from pathlib import Path
           sys.path.insert(0, 'desktop')
           import yornis_desktop_v01592 as app
           import yomceph_desktop_v130_classic as active_classic
@@ -283,7 +309,14 @@ jobs:
           import yornis_measurement_corrections_v0166 as measurement_corrections
           measurement_corrections.install()
           import classic_engine as engine
-          assert app.APP_VERSION.startswith('0.16.9')
+          assert app.APP_VERSION.startswith('0.16.10')
+          build_info = json.loads(Path('desktop/build_info.json').read_text(encoding='utf-8-sig'))
+          assert build_info['version'] == '0.16.10'
+          assert build_info['source_commit'] == os.environ['GITHUB_SHA']
+          assert build_info['workflow_run_id'] == os.environ['GITHUB_RUN_ID']
+          installer = Path('desktop/Yornis_v01592.iss').read_text(encoding='utf-8')
+          assert 'ShowLanguageDialog=yes' in installer
+          assert 'Name: "english"' in installer and 'Name: "spanish"' in installer
           assert research_db.APP_DIR.name == 'Yornis'  # Preserve the existing user-data location
           assert research_db.DB_PATH.name == 'yornis_research.sqlite3'
           check_source = "class YomCephClassic: pass\nlabel = 'YOMCEPH'"
@@ -314,7 +347,7 @@ jobs:
                           assert wav.getnframes() > sounds.SAMPLE_RATE // 5
           assert len(list(Path('desktop/assets/bird_audio').glob('*.wav'))) == 65
           assert len(list(Path('desktop/assets/bird_startup_audio').glob('*.wav'))) == 70  # 65 bird clips + 5 mixed chorus volumes
-          print('YOM DENTAL v0.16.9 THIRTEEN ORIGINAL RECORDINGS + OFFLINE AUDIO + CLINICAL AUDIT OK')
+          print('YOM DENTAL v0.16.10 THIRTEEN ORIGINAL RECORDINGS + OFFLINE AUDIO + CLINICAL AUDIT OK')
           '@ | python -
 
       - name: GUI scrollbar + HiDPI smoke test
@@ -371,8 +404,28 @@ jobs:
           for bird in ('Agaporni','Tucán','Pavorreal','Ninfa','Faisán','Quetzal','Guacamaya Roja','Guacamaya Azul','Búho','Colibrí','Flamenco','Colorín siete colores','Tángara del paraíso'):
               image = make_avatar_photo(l, 64, bird)
               assert image.width() > 0 and image.height() > 0
+          from yornis_reference_help_v0156 import open_reference_help
+          from yornis_virtual_assistant_v0157 import open_assistant
+          open_reference_help(l); l.update()
+          reference_window = l._yornis_reference_window_v0156
+          open_reference_help(l); l.update()
+          assert l._yornis_reference_window_v0156 is reference_window
+          assert reference_window.winfo_exists()
+          rx, ry = reference_window.winfo_rootx(), reference_window.winfo_rooty()
+          rw, rh = reference_window.winfo_width(), reference_window.winfo_height()
+          assert rx >= 0 and ry >= 0 and rx + rw <= l.winfo_screenwidth() and ry + rh <= l.winfo_screenheight()
+          reference_window.destroy(); l.update()
+          open_assistant(l); l.update()
+          assistant_window = l._yornis_assistant_window_v0157
+          open_assistant(l); l.update()
+          assert l._yornis_assistant_window_v0157 is assistant_window
+          assert assistant_window.winfo_exists()
+          ax, ay = assistant_window.winfo_rootx(), assistant_window.winfo_rooty()
+          aw, ah = assistant_window.winfo_width(), assistant_window.winfo_height()
+          assert ax >= 0 and ay >= 0 and ax + aw <= l.winfo_screenwidth() and ay + ah <= l.winfo_screenheight()
+          assistant_window.destroy(); l.update()
           l.destroy()
-          print('YOM DENTAL v0.16.9 THIRTEEN PALETTES + OFFLINE GUI OK')
+          print('YOM DENTAL v0.16.10 THIRTEEN PALETTES + OFFLINE GUI + SINGLETON DIALOGS OK')
           '@ | python -
 
       - name: Build application
@@ -392,7 +445,7 @@ jobs:
           --hidden-import yornis_reference_help_v0154 --hidden-import yornis_reference_help_v0154_all --hidden-import yornis_evidence_v0155 --hidden-import yornis_quality_ui_v0156 --hidden-import yornis_reference_help_v0156
           --hidden-import yornis_quality_ui_v0157 --hidden-import yornis_virtual_assistant_v0157 --hidden-import yornis_quality_ui_v0158 --hidden-import yornis_startup_audio_v0159 --hidden-import yornis_desktop_v0159 --hidden-import yornis_desktop_v01591 --hidden-import yornis_bird_signature_v01592 --hidden-import yornis_modern_ui_v0160 --hidden-import yornis_calibration_gate_v0164 --hidden-import yornis_workspace_ui_v0169
           --collect-all PIL --collect-all pymupdf --collect-all reportlab --collect-all openpyxl --collect-all pyzipper --collect-all ttkbootstrap
-          --add-data "desktop/assets/yom_dental_logo_app.png;." --add-data "desktop/assets/yom_dental.ico;." --add-data "desktop/assets/birds;assets/birds" --add-data "desktop/assets/brand-logos;assets/brand-logos" --add-data "assets/bird-palettes/sounds;bird-palettes/sounds" --add-data "desktop/assets/bird_audio;assets/bird_audio" --add-data "desktop/assets/bird_startup_audio;assets/bird_startup_audio"
+          --add-data "desktop/build_info.json;." --add-data "desktop/assets/yom_dental_logo_app.png;." --add-data "desktop/assets/yom_dental.ico;." --add-data "desktop/assets/birds;assets/birds" --add-data "desktop/assets/brand-logos;assets/brand-logos" --add-data "assets/bird-palettes/sounds;bird-palettes/sounds" --add-data "desktop/assets/bird_audio;assets/bird_audio" --add-data "desktop/assets/bird_startup_audio;assets/bird_startup_audio"
           desktop/yornis_desktop_v01592.py
 
       - name: Cold start with application outbound internet blocked
@@ -418,25 +471,29 @@ jobs:
           choco install innosetup --no-progress -y
           New-Item -ItemType Directory -Force -Path dist-installer-yom-dental | Out-Null
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'desktop\Yornis_v01592.iss'
-          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe'
+          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.10.exe'
           if(!(Test-Path $setup)){throw 'Installer missing'}
-          Compress-Archive -Path 'dist\YOM DENTAL\*' -DestinationPath dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.9_Portable.zip -Force
+          Copy-Item desktop/build_info.json dist-installer-yom-dental/BUILD_INFO.json
+          Compress-Archive -Path 'dist\YOM DENTAL\*' -DestinationPath dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.10_Portable.zip -Force
 
       - name: Checksums
         shell: pwsh
         run: |
-          $a=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_Setup_v0.16.9.exe -Algorithm SHA256
-          $b=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.9_Portable.zip -Algorithm SHA256
-          "$($a.Hash.ToLower())  YOM_Dental_Cefalometria_Setup_v0.16.9.exe" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii
-          "$($b.Hash.ToLower())  YOM_Dental_Cefalometria_v0.16.9_Portable.zip" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii -Append
+          $a=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_Setup_v0.16.10.exe -Algorithm SHA256
+          $b=Get-FileHash dist-installer-yom-dental\YOM_Dental_Cefalometria_v0.16.10_Portable.zip -Algorithm SHA256
+          "$($a.Hash.ToLower())  YOM_Dental_Cefalometria_Setup_v0.16.10.exe" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii
+          "$($b.Hash.ToLower())  YOM_Dental_Cefalometria_v0.16.10_Portable.zip" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii -Append
+          $c=Get-FileHash dist-installer-yom-dental\BUILD_INFO.json -Algorithm SHA256
+          "$($c.Hash.ToLower())  BUILD_INFO.json" | Out-File dist-installer-yom-dental\SHA256SUMS.txt -Encoding ascii -Append
 
       - uses: actions/upload-artifact@v4
         with:
-          name: YOM-Dental-Cefalometria-v0.16.9-Windows-x64
+          name: YOM-Dental-Cefalometria-v0.16.10-Windows-x64
           path: |
-            dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe
-            dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.9_Portable.zip
+            dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.10.exe
+            dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.10_Portable.zip
             dist-installer-yom-dental/SHA256SUMS.txt
+            dist-installer-yom-dental/BUILD_INFO.json
 
 
       - name: Publish stable release
@@ -446,7 +503,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           @'
-          YOM DENTAL v0.16.9 · Identidad + calibración guiada
+          YOM DENTAL v0.16.10 · Identidad + calibración guiada
 
           - Interfaz modernizada con ttkbootstrap 2.2.7.
           - Botones, controles, tablas, pestañas y campos con estilo plano y espaciado moderno.
@@ -458,18 +515,33 @@ jobs:
           - Bloqueo de landmarks fuera de la imagen y corrección de coordenadas al arrastrar puntos.
           - Icono de Windows completo, transparente y multirresolución en el EXE, instalador y ventana.
           - Trece grabaciones originales de aves, con sonido completo al cambiar de paleta y fragmentos cortos de inicio, incluidos para uso sin conexión.
+          - Motor cefalométrico en Python legible; se conserva la lógica de cálculo.
+          - Respaldos de investigación AES con manifiesto SHA-256, integridad SQLite y restauración a una carpeta separada.
+          - Instantáneas automáticas antes de migraciones de esquema.
+          - Ventanas de Referencias y Asistente singleton; se evitan diálogos duplicados y colisiones de atajos.
+          - Instalador con selector explícito de inglés y español.
+          - Manifiesto de compilación vinculado al commit y checksums de los artefactos.
           - Fórmulas cefalométricas, 106 mediciones y 17 tablas de referencia conservadas.
           '@ | Set-Content -Encoding utf8 release-notes.md
 
-          $tag='v0.16.9'
-          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.9.exe'
-          $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.9_Portable.zip'
+          $tag='v0.16.10'
+          $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.10.exe'
+          $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.10_Portable.zip'
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
+          $buildInfo='dist-installer-yom-dental/BUILD_INFO.json'
 
+          git fetch --tags origin
+          $existingTag = git tag --list $tag
+          if ($existingTag) {
+            $tagCommit = (git rev-parse "refs/tags/$tag^{commit}").Trim()
+            if ($tagCommit -ne $env:GITHUB_SHA) {
+              throw "Release tag $tag already points to $tagCommit, not this build commit $env:GITHUB_SHA. Refusing to overwrite release assets."
+            }
+          }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $setup $portable $sums --clobber
-            gh release edit $tag --title "YOM DENTAL v0.16.9 · Identidad + calibración guiada" --notes-file release-notes.md --latest
+            gh release upload $tag $setup $portable $sums $buildInfo --clobber
+            gh release edit $tag --title "YOM DENTAL v0.16.10 · Identidad + calibración guiada" --notes-file release-notes.md --latest
           } else {
-            gh release create $tag $setup $portable $sums --target $env:GITHUB_SHA --title "YOM DENTAL v0.16.9 · Identidad + calibración guiada" --notes-file release-notes.md --latest
+            gh release create $tag $setup $portable $sums $buildInfo --target $env:GITHUB_SHA --title "YOM DENTAL v0.16.10 · Identidad + calibración guiada" --notes-file release-notes.md --latest
           }

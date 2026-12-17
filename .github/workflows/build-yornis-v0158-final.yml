@@ -1,13 +1,6 @@
 name: Build Yornis v0.15.8 Final Polish
-
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - '.github/workflows/build-yornis-v0158-final.yml'
-
 permissions:
   contents: read
 

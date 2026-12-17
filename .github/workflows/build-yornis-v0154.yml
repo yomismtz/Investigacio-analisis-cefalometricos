@@ -1,18 +1,6 @@
 name: Build Yornis v0.15.7 Bird Assistant + HiDPI
-
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'docs/**'
-      - '.github/workflows/build-yornis-v0154.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'desktop/YORNIS_RELEASE_V0157.txt'
-
 permissions:
   contents: write
 

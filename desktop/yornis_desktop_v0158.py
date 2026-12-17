@@ -7,7 +7,6 @@ from PIL import Image, ImageTk
 
 import yornis_desktop_v0157 as previous
 import yornis_theme
-import yornis_window_layout_v0170 as window_layout
 import yornis_quality_ui_v0158 as quality
 import yornis_reference_help_v0156 as reference_help
 import yornis_virtual_assistant_v0157 as assistant
@@ -26,7 +25,6 @@ class Launcher(previous.Launcher):
         self.minsize(760, 600)
         self.resizable(True, True)
         quality.apply_window(self, context="launcher")
-        assistant.attach_assistant_button(self, compact=True)
 
     def _rebuild_quality_launcher(self):
         for child in self.winfo_children():
@@ -295,7 +293,6 @@ class Launcher(previous.Launcher):
         yornis_theme.apply_theme(name)
         self._rebuild_quality_launcher()
         quality.apply_window(self, context="launcher")
-        assistant.attach_assistant_button(self, compact=True)
         try:
             self.after_idle(lambda p=position: self._scroll_canvas.yview_moveto(p))
         except Exception:
@@ -329,11 +326,8 @@ def research_app(lang):
 
 
 def main():
-    window_layout.install()
     previous.previous.previous.evidence.install()
     launch = Launcher()
-    reference_help.attach_help_button(launch, compact=True)
-    assistant.attach_assistant_button(launch, compact=True)
     launch.mainloop()
     mode = launch.choice
     lang = launch.language

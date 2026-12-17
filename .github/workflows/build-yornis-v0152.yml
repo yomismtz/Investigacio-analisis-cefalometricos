@@ -1,9 +1,6 @@
 name: Build Yornis v0.15.2 Cervical HiDPI Corrected
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [ main ]
-    paths: ['desktop/**','.github/workflows/build-yornis-v0152.yml']
 permissions:
   contents: read
 jobs:

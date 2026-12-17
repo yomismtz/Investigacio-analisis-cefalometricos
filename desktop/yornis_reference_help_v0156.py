@@ -8,6 +8,7 @@ from tkinter import ttk
 # Table notes retain age, sex, magnification, cohort, and method limitations.
 import yornis_reference_help_v0154_all as base
 import yornis_theme
+import yornis_window_layout_v0170 as window_layout
 import yornis_quality_ui_v0156 as quality
 
 TABLES = base.TABLES
@@ -37,10 +38,14 @@ def _matches(table: dict, query: str) -> bool:
 
 
 def open_reference_help(root, initial: str | None = None) -> None:
+    existing = window_layout.focus_existing_window(root, "_yornis_reference_window_v0156")
+    if existing is not None:
+        return
     validate_tables()
     t = yornis_theme.THEMES[yornis_theme.current_theme_name()]
 
     win = tk.Toplevel(root)
+    window_layout.register_singleton_window(root, "_yornis_reference_window_v0156", win)
     win.title("Yornis · Referencias cefalométricas")
     win.transient(root)
     _display_quality(win)
@@ -278,4 +283,6 @@ def attach_help_button(root, *, compact: bool = False) -> None:
     except Exception:
         pass
     root._yornis_reference_help_button_v0156 = btn
-    root.bind("<F1>", lambda _e: open_reference_help(root), add="+")
+    if not getattr(root, "_yornis_reference_help_binding_v0156", False):
+        root.bind("<F1>", lambda _e: open_reference_help(root), add="+")
+        root._yornis_reference_help_binding_v0156 = True
