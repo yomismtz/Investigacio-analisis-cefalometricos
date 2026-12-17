@@ -15,8 +15,8 @@ def fit_window_geometry(width: int, height: int, screen_width: int, screen_heigh
     """Fit a requested window to the screen and center it on its owner or screen."""
     sw = max(1, int(screen_width))
     sh = max(1, int(screen_height))
-    available_w = max(320, sw - 2 * margin)
-    available_h = max(240, sh - 2 * margin)
+    available_w = max(1, sw - 2 * margin)
+    available_h = max(1, sh - 2 * margin)
     w = min(max(1, int(width)), available_w)
     h = min(max(1, int(height)), available_h)
     if parent_bounds:
@@ -58,6 +58,44 @@ def _place_window(window, width: int, height: int, original_geometry) -> None:
         pass
 
 
+def focus_existing_window(owner, attribute: str):
+    """Raise an existing singleton child window, or return None."""
+    window = getattr(owner, attribute, None)
+    if window is None:
+        return None
+    try:
+        if not window.winfo_exists():
+            setattr(owner, attribute, None)
+            return None
+        try:
+            window.deiconify()
+        except tk.TclError:
+            pass
+        window.lift()
+        window.focus_force()
+        return window
+    except (tk.TclError, AttributeError):
+        try:
+            setattr(owner, attribute, None)
+        except Exception:
+            pass
+        return None
+
+
+def register_singleton_window(owner, attribute: str, window) -> None:
+    """Register a child window and clear its owner reference when it closes."""
+    setattr(owner, attribute, window)
+
+    def clear_reference(event):
+        if event.widget is window and getattr(owner, attribute, None) is window:
+            try:
+                setattr(owner, attribute, None)
+            except Exception:
+                pass
+
+    window.bind("<Destroy>", clear_reference, add="+")
+
+
 def install() -> None:
     """Center and fit explicitly sized Tk windows without changing their contents."""
     global _INSTALLED
@@ -71,7 +109,7 @@ def install() -> None:
             return original_minsize(self)
         try:
             screen_w, screen_h = self.winfo_screenwidth(), self.winfo_screenheight()
-            safe_w, safe_h = max(320, screen_w - 80), max(240, screen_h - 80)
+            safe_w, safe_h = max(1, screen_w - 80), max(1, screen_h - 80)
             current_w, current_h = original_minsize(self)
             width = min(int(width if width is not None else current_w), safe_w)
             height = min(int(height if height is not None else current_h), safe_h)
