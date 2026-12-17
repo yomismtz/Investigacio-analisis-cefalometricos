@@ -59,6 +59,78 @@ def sha256_file(path: str | Path, block: int = 1024 * 1024) -> str:
     return h.hexdigest()
 
 
+
+def _schema_needs_migration_snapshot(db_path: str | Path) -> bool:
+    """Return True when an existing research schema needs a destructive-risk migration."""
+    path = Path(db_path)
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    try:
+        with sqlite3.connect(path) as con:
+            tables = {
+                row[0] for row in con.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            core = {"studies", "cases", "landmarks", "results"}
+            if not tables.intersection(core):
+                return False
+            if not core.issubset(tables):
+                return True
+            required = {
+                "cases": {"image_revision"},
+                "landmarks": {"image_hash", "image_revision"},
+                "results": {"image_hash", "image_revision"},
+            }
+            for table, expected in required.items():
+                actual = {
+                    row[1] for row in con.execute(f"PRAGMA table_info({table})").fetchall()
+                }
+                if not expected.issubset(actual):
+                    return True
+            return False
+    except sqlite3.DatabaseError:
+        # Preserve even an unreadable database byte-for-byte before startup
+        # attempts any schema work. The application can then fail safely.
+        return True
+
+
+def _snapshot_before_schema_migration(db_path: str | Path, keep: int = 10) -> Path:
+    """Create and verify a consistent SQLite snapshot before schema changes."""
+    path = Path(db_path)
+    backup_dir = path.parent / "migration_backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    snapshot = backup_dir / f"{path.stem}.pre-migration-{stamp}.sqlite3"
+    try:
+        with sqlite3.connect(path, timeout=15) as source:
+            with sqlite3.connect(snapshot) as target:
+                source.backup(target)
+                check = target.execute("PRAGMA integrity_check").fetchone()[0]
+                if check != "ok":
+                    raise sqlite3.DatabaseError(f"Migration snapshot integrity check failed: {check}")
+    except sqlite3.DatabaseError:
+        # A corrupt/unreadable source still gets a raw recovery copy; do not
+        # silently discard the only remaining bytes of a research database.
+        if not snapshot.exists():
+            shutil.copy2(path, snapshot)
+            for suffix in ("-wal", "-shm"):
+                sidecar = Path(str(path) + suffix)
+                if sidecar.is_file():
+                    shutil.copy2(sidecar, Path(str(snapshot) + suffix))
+        raise
+    snapshots = sorted(
+        backup_dir.glob(f"{path.stem}.pre-migration-*.sqlite3"),
+        key=lambda item: item.stat().st_mtime,
+        reverse=True,
+    )
+    for old in snapshots[max(1, int(keep)):]:
+        try:
+            old.unlink()
+        except OSError:
+            pass
+    return snapshot
+
 @dataclass
 class ImportResult:
     added: int = 0
@@ -82,6 +154,9 @@ class ResearchDB:
     def __init__(self, db_path: str | Path = DB_PATH):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.pre_migration_snapshot = None
+        if _schema_needs_migration_snapshot(self.db_path):
+            self.pre_migration_snapshot = _snapshot_before_schema_migration(self.db_path)
         self._init_schema()
 
     @contextmanager
