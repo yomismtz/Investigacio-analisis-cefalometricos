@@ -61,13 +61,15 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          from shutil import copy2
+          from shutil import copy2, rmtree
           icons = Path('assets/bird-palettes/icons')
           logos = Path('assets/bird-palettes/brand-logos')
           icon_target = Path('desktop/assets/birds')
           logo_target = Path('desktop/assets/brand-logos')
-          icon_target.mkdir(parents=True, exist_ok=True)
-          logo_target.mkdir(parents=True, exist_ok=True)
+          for target in (icon_target, logo_target):
+              if target.exists():
+                  rmtree(target)
+              target.mkdir(parents=True, exist_ok=True)
           icon_mapping = {
               'Agaporni': ('Agapornis colorido en rama (1).png', 'Agaporni.png'),
               'Tucán': ('Tucán colorido de estilo mascotín.png', 'Tucan.png'),
