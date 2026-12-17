@@ -40,38 +40,38 @@ def _study_scoped_snapshot(db_path: str | Path, study_id: int, snapshot: Path) -
         source.backup(destination)
         destination.execute("PRAGMA foreign_keys=OFF")
         tables = [
-                row[0] for row in destination.execute(
-                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
-                ).fetchall()
-            ]
-            for table in tables:
-                quoted = '"' + table.replace('"', '""') + '"'
-                columns = {
-                    row[1] for row in destination.execute(f"PRAGMA table_info({quoted})").fetchall()
-                }
-                if table == "studies" and "id" in columns:
-                    destination.execute(f"DELETE FROM {quoted} WHERE id<>?", (int(study_id),))
-                elif "study_id" in columns:
-                    destination.execute(
-                        f"DELETE FROM {quoted} WHERE study_id IS NULL OR study_id<>?",
-                        (int(study_id),),
-                    )
-                elif "case_id" in columns:
-                    destination.execute(
-                        f"DELETE FROM {quoted} WHERE case_id IS NULL OR case_id NOT IN "
-                        "(SELECT id FROM cases WHERE study_id=?)",
-                        (int(study_id),),
-                    )
-            destination.commit()
-            remaining = destination.execute("SELECT COUNT(*) FROM studies").fetchone()[0]
-            if remaining != 1:
-                raise sqlite3.DatabaseError("El respaldo no quedó limitado a una investigación.")
-            actual_id = destination.execute("SELECT id FROM studies").fetchone()[0]
-            if int(actual_id) != int(study_id):
-                raise sqlite3.DatabaseError("La investigación del respaldo no coincide con la seleccionada.")
-            integrity = destination.execute("PRAGMA integrity_check").fetchone()[0]
-            if integrity != "ok":
-                raise sqlite3.DatabaseError(f"La base de datos no superó integrity_check: {integrity}")
+            row[0] for row in destination.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            ).fetchall()
+        ]
+        for table in tables:
+            quoted = '"' + table.replace('"', '""') + '"'
+            columns = {
+                row[1] for row in destination.execute(f"PRAGMA table_info({quoted})").fetchall()
+            }
+            if table == "studies" and "id" in columns:
+                destination.execute(f"DELETE FROM {quoted} WHERE id<>?", (int(study_id),))
+            elif "study_id" in columns:
+                destination.execute(
+                    f"DELETE FROM {quoted} WHERE study_id IS NULL OR study_id<>?",
+                    (int(study_id),),
+                )
+            elif "case_id" in columns:
+                destination.execute(
+                    f"DELETE FROM {quoted} WHERE case_id IS NULL OR case_id NOT IN "
+                    "(SELECT id FROM cases WHERE study_id=?)",
+                    (int(study_id),),
+                )
+        destination.commit()
+        remaining = destination.execute("SELECT COUNT(*) FROM studies").fetchone()[0]
+        if remaining != 1:
+            raise sqlite3.DatabaseError("El respaldo no quedó limitado a una investigación.")
+        actual_id = destination.execute("SELECT id FROM studies").fetchone()[0]
+        if int(actual_id) != int(study_id):
+            raise sqlite3.DatabaseError("La investigación del respaldo no coincide con la seleccionada.")
+        integrity = destination.execute("PRAGMA integrity_check").fetchone()[0]
+        if integrity != "ok":
+            raise sqlite3.DatabaseError(f"La base de datos no superó integrity_check: {integrity}")
         foreign_key_errors = destination.execute("PRAGMA foreign_key_check").fetchall()
         if foreign_key_errors:
             raise sqlite3.DatabaseError("El respaldo contiene relaciones de base de datos incompletas.")
