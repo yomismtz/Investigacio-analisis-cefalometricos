@@ -30,3 +30,8 @@ Las normas dependen del análisis y de la población de referencia. La aplicaci�
 ## Estado
 
 La auditoría clínica y el catálogo de medidas se están construyendo primero para que la implementación Android se apoye en definiciones verificadas y no en nombres o tablas ambiguas.
+
+
+## Mantenimiento y publicación
+
+Consulta [docs/MAINTENANCE_AND_RELEASE.md](docs/MAINTENANCE_AND_RELEASE.md) para conocer el punto de entrada, la organización de recursos, las protecciones del modo investigación, la trazabilidad y las verificaciones previas a publicar.
