@@ -43,10 +43,10 @@ class BuhoColibriPaletteTests(unittest.TestCase):
                 if key != "description_es":
                     self.assertRegex(value, r"^#[0-9A-Fa-f]{6}$")
 
-    def test_every_bird_has_eight_distinct_species_colors(self):
+    def test_every_bird_has_ten_distinct_species_colors(self):
         self.assertEqual(set(yornis_theme.BIRD_COLOR_SWATCHES), set(yornis_theme.theme_names()))
         for bird, colors in yornis_theme.BIRD_COLOR_SWATCHES.items():
-            self.assertEqual(len(colors), 8, bird)
+            self.assertEqual(len(colors), 10, bird)
             self.assertEqual(len(set(colors)), 8, bird)
             for color in colors:
                 self.assertRegex(color, r"^#[0-9A-Fa-f]{6}$")
