@@ -10,6 +10,7 @@ from tkinter import ttk
 from PIL import Image, ImageDraw, ImageTk
 
 import yornis_theme
+import yornis_window_layout_v0170 as window_layout
 import yornis_reference_help_v0156 as reference_help
 
 ASSISTANT_VERSION = "0.15.7"
@@ -282,10 +283,14 @@ def refresh_assistant_button(root) -> None:
 
 
 def open_assistant(root, initial_query: str = "") -> None:
+    existing = window_layout.focus_existing_window(root, "_yornis_assistant_window_v0157")
+    if existing is not None:
+        return
     profile = current_profile()
     theme_name = profile["name"]
     t = yornis_theme.THEMES[theme_name]
     win = tk.Toplevel(root)
+    window_layout.register_singleton_window(root, "_yornis_assistant_window_v0157", win)
     win.title(f"YOM DENTAL · {theme_name}, asistente virtual")
     win.transient(root)
     try:
@@ -475,4 +480,6 @@ def attach_assistant_button(root, *, compact: bool = False) -> None:
     except Exception:
         pass
     root._yornis_assistant_button_v0157 = btn
-    root.bind("<Control-k>", lambda _e: open_assistant(root), add="+")
+    if not getattr(root, "_yornis_assistant_binding_v0157", False):
+        root.bind("<Control-k>", lambda _e: open_assistant(root), add="+")
+        root._yornis_assistant_binding_v0157 = True
