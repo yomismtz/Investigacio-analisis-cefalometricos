@@ -1,9 +1,6 @@
 name: Build Yornis v0.15.3 Clinical Quality HiDPI
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [ main, feature/yornis-v0152-cervical-dpi ]
-    paths: ['desktop/**','.github/workflows/build-yornis-v0153.yml']
 permissions:
   contents: read
 jobs:
