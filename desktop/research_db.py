@@ -9,7 +9,7 @@ import random
 import shutil
 import sqlite3
 import zipfile
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -66,7 +66,7 @@ def _schema_needs_migration_snapshot(db_path: str | Path) -> bool:
     if not path.is_file() or path.stat().st_size == 0:
         return False
     try:
-        with sqlite3.connect(path) as con:
+        with closing(sqlite3.connect(path)) as con:
             tables = {
                 row[0] for row in con.execute(
                     "SELECT name FROM sqlite_master WHERE type='table'"
@@ -102,23 +102,34 @@ def _snapshot_before_schema_migration(db_path: str | Path, keep: int = 10) -> Pa
     backup_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     snapshot = backup_dir / f"{path.stem}.pre-migration-{stamp}.sqlite3"
+    source = sqlite3.connect(path, timeout=15)
+    target = sqlite3.connect(snapshot)
     try:
-        with sqlite3.connect(path, timeout=15) as source:
-            with sqlite3.connect(snapshot) as target:
-                source.backup(target)
-                check = target.execute("PRAGMA integrity_check").fetchone()[0]
-                if check != "ok":
-                    raise sqlite3.DatabaseError(f"Migration snapshot integrity check failed: {check}")
+        source.backup(target)
+        target.commit()
+        check = target.execute("PRAGMA integrity_check").fetchone()[0]
+        if check != "ok":
+            raise sqlite3.DatabaseError(f"Migration snapshot integrity check failed: {check}")
     except sqlite3.DatabaseError:
         # A corrupt/unreadable source still gets a raw recovery copy; do not
         # silently discard the only remaining bytes of a research database.
-        if not snapshot.exists():
-            shutil.copy2(path, snapshot)
-            for suffix in ("-wal", "-shm"):
-                sidecar = Path(str(path) + suffix)
-                if sidecar.is_file():
-                    shutil.copy2(sidecar, Path(str(snapshot) + suffix))
+        target.close()
+        source.close()
+        try:
+            snapshot.unlink(missing_ok=True)
+        except OSError:
+            pass
+        shutil.copy2(path, snapshot)
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(str(path) + suffix)
+            if sidecar.is_file():
+                shutil.copy2(sidecar, Path(str(snapshot) + suffix))
         raise
+    finally:
+        try:
+            target.close()
+        finally:
+            source.close()
     snapshots = sorted(
         backup_dir.glob(f"{path.stem}.pre-migration-*.sqlite3"),
         key=lambda item: item.stat().st_mtime,
