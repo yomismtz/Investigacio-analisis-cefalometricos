@@ -1,13 +1,6 @@
 name: Build YomCeph Desktop v0.14.1 Stabilized
-
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'desktop/**'
-      - '.github/workflows/build-desktop-v0141.yml'
-
 permissions:
   contents: read
 
