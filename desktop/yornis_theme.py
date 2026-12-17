@@ -13,22 +13,22 @@ DEFAULT_THEME = 'Agaporni'
 # Eight characteristic plumage colors for each bird. These are kept separately
 # from semantic UI colors so every palette retains its exact species identity.
 BIRD_COLOR_SWATCHES = {
-    "Agaporni": ("#328B50", "#347DB8", "#F5D94B", "#F8F5E9", "#F29B70", "#36BDB7", "#B59BCF", "#713D70"),
-    "Tucán": ("#171717", "#F4D52F", "#F28A24", "#F7F4EA", "#D94B2B", "#D9A43B", "#929292", "#365B43"),
-    "Pavorreal": ("#175A9B", "#087B55", "#16A9A5", "#124B59", "#D6AD37", "#A66B36", "#684A91", "#164536"),
-    "Ninfa": ("#C5C5C2", "#65676B", "#F4D64E", "#FAF9F4", "#E98143", "#E9DCC2", "#D99BA4", "#9B918A"),
-    "Faisán": ("#B66A3C", "#8C2937", "#D5A63D", "#F1E2C8", "#69713B", "#315B79", "#67402D", "#292326"),
-    "Quetzal": ("#087D50", "#36A96A", "#16B5A8", "#F7F4E8", "#C63B43", "#E7C94D", "#277DB0", "#064B3B"),
-    "Guacamaya Roja": ("#D52E35", "#8F2029", "#F4D22E", "#F8F5EC", "#EE8425", "#1766B2", "#32834D", "#242020"),
-    "Guacamaya Azul": ("#1555A0", "#55A6D9", "#F2C544", "#F8F7F0", "#4C9B50", "#28AFAF", "#718A9C", "#202329"),
-    "Búho": ("#805137", "#452B25", "#C68A32", "#F0E2C9", "#C6A77F", "#D4BD99", "#89847E", "#F7F3E9"),
-    "Colibrí": ("#15966D", "#20B9B1", "#2777CF", "#F8F8F0", "#7950A8", "#C34B91", "#08734F", "#164537"),
-    "Flamenco": ("#F28CB5", "#E94F8B", "#F6B7C9", "#F7D9DF", "#E86A55", "#F3A47D", "#35313B", "#FFF7F3"),
-    "Colorín siete colores": ("#2455C5", "#21A9D6", "#28A65A", "#E53945", "#F5D52D", "#F28B35", "#713F91", "#F5F1E6"),
-    "Tángara del paraíso": ("#164FA8", "#087F65", "#24B7B0", "#F0D52C", "#E84A42", "#F28B32", "#252B38", "#F5F3E9"),
+    "Agaporni": ("#328B50", "#347DB8", "#F5D94B", "#F8F5E9", "#F29B70", "#36BDB7", "#B59BCF", "#713D70", "#DDF8F0", "#32103F"),
+    "Tucán": ("#171717", "#F4D52F", "#F28A24", "#F7F4EA", "#D94B2B", "#D9A43B", "#929292", "#365B43", "#B9E4D9", "#713511"),
+    "Pavorreal": ("#175A9B", "#087B55", "#16A9A5", "#124B59", "#D6AD37", "#A66B36", "#684A91", "#164536", "#70C5C0", "#E7D6A2"),
+    "Ninfa": ("#C5C5C2", "#65676B", "#F4D64E", "#FAF9F4", "#E98143", "#E9DCC2", "#D99BA4", "#9B918A", "#F2C7A5", "#514B50"),
+    "Faisán": ("#B66A3C", "#8C2937", "#D5A63D", "#F1E2C8", "#69713B", "#315B79", "#67402D", "#292326", "#D8A06B", "#E8D7B5"),
+    "Quetzal": ("#087D50", "#36A96A", "#16B5A8", "#F7F4E8", "#C63B43", "#E7C94D", "#277DB0", "#064B3B", "#75D3B2", "#8F2635"),
+    "Guacamaya Roja": ("#D52E35", "#8F2029", "#F4D22E", "#F8F5EC", "#EE8425", "#1766B2", "#32834D", "#242020", "#F3A65A", "#A8D16B"),
+    "Guacamaya Azul": ("#1555A0", "#55A6D9", "#F2C544", "#F8F7F0", "#4C9B50", "#28AFAF", "#718A9C", "#202329", "#9BCDE8", "#DCE8F0"),
+    "Búho": ("#805137", "#452B25", "#C68A32", "#F0E2C9", "#C6A77F", "#D4BD99", "#89847E", "#F7F3E9", "#A87950", "#33231F"),
+    "Colibrí": ("#15966D", "#20B9B1", "#2777CF", "#F8F8F0", "#7950A8", "#C34B91", "#08734F", "#164537", "#76D7C3", "#E6C5E9"),
+    "Flamenco": ("#F28CB5", "#E94F8B", "#F6B7C9", "#F7D9DF", "#E86A55", "#F3A47D", "#35313B", "#FFF7F3", "#F7C5A7", "#B83E70"),
+    "Colorín siete colores": ("#2455C5", "#21A9D6", "#28A65A", "#E53945", "#F5D52D", "#F28B35", "#713F91", "#F5F1E6", "#8B64B4", "#173A80"),
+    "Tángara del paraíso": ("#164FA8", "#087F65", "#24B7B0", "#F0D52C", "#E84A42", "#F28B32", "#252B38", "#F5F3E9", "#68C8C0", "#B7D9E8"),
 }
 
-# Apply the eight bird colors to the existing semantic theme slots while
+# Apply ten bird colors to the existing semantic theme slots while
 # retaining neutral surfaces and readable text contrast.
 def _apply_bird_color_sets() -> None:
     for bird, colors in BIRD_COLOR_SWATCHES.items():
@@ -140,6 +140,7 @@ THEMES = {
 }
 
 # Apply species swatches only after the semantic theme dictionaries exist.
+assert all(len(colors) == 10 for colors in BIRD_COLOR_SWATCHES.values()), 'Each bird palette must contain exactly ten colors.'
 _apply_bird_color_sets()
 
 BRAND_LOGO_FILES = {
@@ -216,6 +217,21 @@ def readable_foreground(background: str) -> str:
     return dark if contrast_ratio(dark, background) >= contrast_ratio(light, background) else light
 
 
+def accessible_text(preferred: str, background: str, minimum: float = 4.5) -> str:
+    """Keep brand text if WCAG AA contrast is met; otherwise use black or white."""
+    return preferred if contrast_ratio(preferred, background) >= minimum else readable_foreground(background)
+
+
+def contrast_audit() -> dict[str, float]:
+    """Measure text contrast over every standard surface in all bird themes."""
+    return {
+        f"{name}.{token}_on_{surface_name}": contrast_ratio(theme[token], theme[surface_name])
+        for name, theme in THEMES.items()
+        for surface_name in ("bg", "panel", "panel_alt")
+        for token in ("text", "muted", "primary", "primary_dark")
+    }
+
+
 def apply_theme(name: str, persist: bool = True) -> dict:
     if name not in THEMES:
         name = DEFAULT_THEME
@@ -241,11 +257,11 @@ def apply_theme(name: str, persist: bool = True) -> dict:
     })
     base.RESEARCH_STATUS.clear()
     base.RESEARCH_STATUS.update({
-        'complete': {'label_es':'Completado','label_en':'Complete','dot':t['secondary'],'background':t['accent_soft'],'foreground':t['secondary_dark']},
-        'in_progress': {'label_es':'En análisis','label_en':'In progress','dot':t['tertiary'],'background':t['primary_soft'],'foreground':t['primary_dark']},
-        'pending': {'label_es':'Pendiente','label_en':'Pending','dot':t['warning'],'background':t['panel_alt'],'foreground':t['text']},
+        'complete': {'label_es':'Completado','label_en':'Complete','dot':t['secondary'],'background':t['accent_soft'],'foreground':readable_foreground(t['accent_soft'])},
+        'in_progress': {'label_es':'En análisis','label_en':'In progress','dot':t['tertiary'],'background':t['primary_soft'],'foreground':readable_foreground(t['primary_soft'])},
+        'pending': {'label_es':'Pendiente','label_en':'Pending','dot':t['warning'],'background':t['panel_alt'],'foreground':readable_foreground(t['panel_alt'])},
         'incomplete': {'label_es':'Incompleto','label_en':'Incomplete','dot':t['primary'],'background':t['primary_soft'],'foreground':t['primary_dark']},
-        'excluded': {'label_es':'Excluido','label_en':'Excluded','dot':t['danger'],'background':t['panel_alt'],'foreground':t['danger']},
+        'excluded': {'label_es':'Excluido','label_en':'Excluded','dot':t['danger'],'background':t['panel_alt'],'foreground':readable_foreground(t['panel_alt'])},
     })
     base.TRACING.update({
         'landmark': t['accent'], 'landmark_active': t['secondary'], 'line_primary': t['tertiary'],
