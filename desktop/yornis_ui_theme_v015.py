@@ -23,7 +23,7 @@ def install(workspace_class):
 
 def apply_widget_style(app):
     t=yornis_theme.THEMES[yornis_theme.current_theme_name()];app.configure(bg=t['bg']);s=ttk.Style(app)
-    s.configure('TFrame',background=t['bg']);s.configure('Panel.TFrame',background=t['panel']);s.configure('Title.TLabel',background=t['bg'],foreground=t['primary_dark']);s.configure('Heading.TLabel',background=t['panel'],foreground=t['primary']);s.configure('Muted.TLabel',background=t['panel'],foreground=t['muted']);s.configure('Treeview',fieldbackground=t['panel'],background=t['panel'],foreground=t['text']);s.configure('Treeview.Heading',background=t['panel_alt'],foreground=t['primary_dark'])
+    s.configure('TFrame',background=t['bg']);s.configure('Panel.TFrame',background=t['panel']);s.configure('Title.TLabel',background=t['bg'],foreground=yornis_theme.accessible_text(t['primary_dark'],t['bg']));s.configure('Heading.TLabel',background=t['panel'],foreground=yornis_theme.accessible_text(t['primary'],t['panel']));s.configure('Muted.TLabel',background=t['panel'],foreground=yornis_theme.accessible_text(t['muted'],t['panel']));s.configure('Treeview',fieldbackground=t['panel'],background=t['panel'],foreground=yornis_theme.accessible_text(t['text'],t['panel']));s.configure('Treeview.Heading',background=t['panel_alt'],foreground=yornis_theme.accessible_text(t['primary_dark'],t['panel_alt']))
     if hasattr(app,'canvas'):app.canvas.configure(bg=t['canvas'])
     if hasattr(app,'chart'):app.chart.configure(bg=t['panel'],highlightbackground=t['border'])
     if hasattr(app,'preview'):app.preview.configure(bg=t['canvas'])
