@@ -897,13 +897,6 @@ class ResearchDB:
 
     # ---------- Backup ----------
     def backup_study(self, study_id: int, target_zip: str | Path) -> str:
-        target_zip = str(target_zip)
-        study_folder = RESEARCH_DIR / f"study_{study_id:04d}"
-        with zipfile.ZipFile(target_zip, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(self.db_path, arcname="database/yornis_research.sqlite3")
-            if study_folder.exists():
-                for p in study_folder.rglob("*"):
-                    if p.is_file():
-                        z.write(p, arcname=str(Path("study_files") / p.relative_to(study_folder)))
-        self.audit(study_id, "backup_created", target=target_zip)
-        return target_zip
+        """Create a consistent and hash-verified compatibility backup."""
+        from yornis_backup_v015 import create_backup
+        return create_backup(self, study_id, target_zip)
