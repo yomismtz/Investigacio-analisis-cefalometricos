@@ -735,33 +735,33 @@ class ResearchWorkspace(tk.Tk):
             check = verify_backup(source, secret)
         except Exception as exc:
             messagebox.showerror("YOM DENTAL", self.T(
-                f"No se pudo verificar el respaldo. No se restauró ningún archivo.\\n\\n{exc}",
-                f"The backup could not be verified. No files were restored.\\n\\n{exc}"
+                f"No se pudo verificar el respaldo. No se restauró ningún archivo.\n\n{exc}",
+                f"The backup could not be verified. No files were restored.\n\n{exc}"
             ), parent=self)
             return
 
         preview = self.T(
-            "Respaldo verificado correctamente.\\n\\n"
-            f"Investigación: {check.get('study_title') or 'Sin título'}\\n"
-            f"ID: {check.get('study_id')}\\n"
-            f"Casos: {check.get('case_count', 'No disponible')}\\n"
-            f"Archivos comprobados: {check['file_count']}\\n"
-            f"Fecha: {check.get('created_at') or 'No disponible'}\\n"
-            f"Cifrado AES: {'Sí' if check.get('encrypted') else 'No'}\\n"
-            f"Integridad SQLite: {check['database_integrity']}\\n\\n"
+            "Respaldo verificado correctamente.\n\n"
+            f"Investigación: {check.get('study_title') or 'Sin título'}\n"
+            f"ID: {check.get('study_id')}\n"
+            f"Casos: {check.get('case_count', 'No disponible')}\n"
+            f"Archivos comprobados: {check['file_count']}\n"
+            f"Fecha: {check.get('created_at') or 'No disponible'}\n"
+            f"Cifrado AES: {'Sí' if check.get('encrypted') else 'No'}\n"
+            f"Integridad SQLite: {check['database_integrity']}\n\n"
             "La restauración creará una copia independiente. No reemplazará la base activa.",
-            "Backup verified successfully.\\n\\n"
-            f"Study: {check.get('study_title') or 'Untitled'}\\n"
-            f"ID: {check.get('study_id')}\\n"
-            f"Cases: {check.get('case_count', 'Not available')}\\n"
-            f"Files checked: {check['file_count']}\\n"
-            f"Created: {check.get('created_at') or 'Not available'}\\n"
-            f"AES encrypted: {'Yes' if check.get('encrypted') else 'No'}\\n"
-            f"SQLite integrity: {check['database_integrity']}\\n\\n"
+            "Backup verified successfully.\n\n"
+            f"Study: {check.get('study_title') or 'Untitled'}\n"
+            f"ID: {check.get('study_id')}\n"
+            f"Cases: {check.get('case_count', 'Not available')}\n"
+            f"Files checked: {check['file_count']}\n"
+            f"Created: {check.get('created_at') or 'Not available'}\n"
+            f"AES encrypted: {'Yes' if check.get('encrypted') else 'No'}\n"
+            f"SQLite integrity: {check['database_integrity']}\n\n"
             "Restoration creates an independent copy. It will not replace the active database.",
         )
         if not messagebox.askokcancel("YOM DENTAL", preview + self.T(
-            "\\n\\n¿Continuar con la restauración?", "\\n\\nContinue with restoration?"
+            "\n\n¿Continuar con la restauración?", "\n\nContinue with restoration?"
         ), parent=self):
             return
 
@@ -784,13 +784,13 @@ class ResearchWorkspace(tk.Tk):
         try:
             result = self.db.restore_backup_archive(source, destination, secret)
             messagebox.showinfo("YOM DENTAL", self.T(
-                f"Restauración completada y verificada.\\n\\n"
-                f"Archivos recuperados: {result['files_restored']}\\n"
-                f"Base de datos: {result['database']}\\n"
+                f"Restauración completada y verificada.\n\n"
+                f"Archivos recuperados: {result['files_restored']}\n"
+                f"Base de datos: {result['database']}\n"
                 "La base de datos activa no fue modificada.",
-                f"Restoration completed and verified.\\n\\n"
-                f"Files recovered: {result['files_restored']}\\n"
-                f"Database: {result['database']}\\n"
+                f"Restoration completed and verified.\n\n"
+                f"Files recovered: {result['files_restored']}\n"
+                f"Database: {result['database']}\n"
                 "The active database was not modified."
             ), parent=self)
         except Exception as exc:
