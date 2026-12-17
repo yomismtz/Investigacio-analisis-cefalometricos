@@ -12,6 +12,15 @@ from yornis_window_layout_v0170 import fit_window_geometry
 
 
 class WindowLayoutTests(unittest.TestCase):
+    def test_tiny_screen_never_places_window_outside_display(self):
+        width, height, x, y = fit_window_geometry(800, 600, 320, 200, margin=12)
+        self.assertLessEqual(width, 320)
+        self.assertLessEqual(height, 200)
+        self.assertGreaterEqual(x, 0)
+        self.assertGreaterEqual(y, 0)
+        self.assertLessEqual(x + width, 320)
+        self.assertLessEqual(y + height, 200)
+
     def test_centers_window_on_screen(self):
         self.assertEqual(
             fit_window_geometry(800, 600, 1600, 1000),
