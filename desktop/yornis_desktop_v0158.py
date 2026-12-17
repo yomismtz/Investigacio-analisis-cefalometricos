@@ -7,7 +7,6 @@ from PIL import Image, ImageTk
 
 import yornis_desktop_v0157 as previous
 import yornis_theme
-import yornis_window_layout_v0170 as window_layout
 import yornis_quality_ui_v0158 as quality
 import yornis_reference_help_v0156 as reference_help
 import yornis_virtual_assistant_v0157 as assistant
@@ -329,11 +328,8 @@ def research_app(lang):
 
 
 def main():
-    window_layout.install()
     previous.previous.previous.evidence.install()
     launch = Launcher()
-    reference_help.attach_help_button(launch, compact=True)
-    assistant.attach_assistant_button(launch, compact=True)
     launch.mainloop()
     mode = launch.choice
     lang = launch.language
