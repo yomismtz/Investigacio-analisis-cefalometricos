@@ -199,7 +199,7 @@ class ResearchWorkspace(tk.Tk):
         p=self.export_tab
         ttk.Label(p,text=self.T("Exportación y respaldo","Export and backup"),style="Title.TLabel").pack(anchor="w",pady=(0,10))
         grid=ttk.Frame(p); grid.pack(anchor="nw")
-        buttons=[(self.T("CSV ancho · listo para SPSS/R/Jamovi","Wide CSV · SPSS/R/Jamovi ready"),self.export_wide),(self.T("CSV largo","Long CSV"),self.export_long),(self.T("Excel completo","Complete Excel"),self.export_xlsx),(self.T("JSON respaldo de datos","JSON data bundle"),self.export_json),(self.T("Auditoría CSV","Audit CSV"),self.export_audit),(self.T("Informe PDF de investigación","Study PDF report"),self.export_study_report),(self.T("Informe PDF del caso actual","Current case PDF"),self.export_case_report),(self.T("Respaldo ZIP con base e imágenes","ZIP backup with DB and images"),self.backup)]
+        buttons=[(self.T("CSV ancho · listo para SPSS/R/Jamovi","Wide CSV · SPSS/R/Jamovi ready"),self.export_wide),(self.T("CSV largo","Long CSV"),self.export_long),(self.T("Excel completo","Complete Excel"),self.export_xlsx),(self.T("JSON respaldo de datos","JSON data bundle"),self.export_json),(self.T("Auditoría CSV","Audit CSV"),self.export_audit),(self.T("Informe PDF de investigación","Study PDF report"),self.export_study_report),(self.T("Informe PDF del caso actual","Current case PDF"),self.export_case_report),(self.T("Respaldo cifrado AES · base e imágenes","AES-encrypted backup · database and images"),self.backup)]
         for i,(label,cmd) in enumerate(buttons): ttk.Button(grid,text=label,command=cmd,width=44).grid(row=i//2,column=i%2,padx=5,pady=5,sticky="ew")
         ttk.Label(p,text=self.T("Los datos originales, resultados, landmarks y auditoría se mantienen separados. Los casos excluidos permanecen disponibles para auditoría.","Original data, results, landmarks and audit are stored separately. Excluded cases remain available for audit."),wraplength=850).pack(anchor="w",pady=14)
 
@@ -681,9 +681,36 @@ class ResearchWorkspace(tk.Tk):
         p=self.save_target(".pdf","PDF");
         if p:export_case_pdf(self.db,self.case_id,self.protocol_for_export(),p)
     def backup(self):
-        if not self.study_id:return
-        p=self.save_target(".zip","ZIP");
-        if p:self.db.backup_study(self.study_id,p);messagebox.showinfo("YOM DENTAL",self.T("Respaldo creado.","Backup created."))
+        if not self.study_id:
+            return
+        target = self.save_target(".zip", self.T("Respaldo cifrado YOM DENTAL", "Encrypted YOM DENTAL backup"))
+        if not target:
+            return
+        secret = simpledialog.askstring(
+            "YOM DENTAL",
+            self.T(
+                "Define una contraseña para cifrar el respaldo. YOM DENTAL no la guarda; consérvala para recuperar los datos.",
+                "Set a password to encrypt this backup. YOM DENTAL does not store it; keep it to recover your data."
+            ),
+            show="•",
+            parent=self,
+        )
+        if not secret:
+            return
+        try:
+            from yornis_backup_v015 import create_backup, verify_backup
+            create_backup(self.db, self.study_id, target, secret)
+            check = verify_backup(target, secret)
+            messagebox.showinfo(
+                "YOM DENTAL",
+                self.T(
+                    f"Respaldo cifrado y verificado. Archivos comprobados: {check['file_count']}. Conserva la contraseña.",
+                    f"Encrypted backup verified. Files checked: {check['file_count']}. Keep the password safe."
+                ),
+                parent=self,
+            )
+        except Exception as exc:
+            messagebox.showerror("YOM DENTAL", str(exc), parent=self)
     def repro_sample(self):
         if not self.study_id:return
         n=simpledialog.askinteger("YOM DENTAL",self.T("Número de casos completos para repetir:","Number of complete cases to repeat:"),minvalue=1,maxvalue=MAX_CASES,parent=self)
