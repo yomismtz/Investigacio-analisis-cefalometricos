@@ -1,5 +1,5 @@
 #define MyAppName "YOM DENTAL"
-#define MyAppVersion "0.16.9"
+#define MyAppVersion "0.16.10"
 #define MyAppExeName "YOM DENTAL.exe"
 #define MyAppPublisher "Yomira Salgado Martínez"
 #define MyAppURL "https://yomismtz.github.io/Investigacio-analisis-cefalometricos/"
@@ -7,6 +7,7 @@
 #define MyAppUpdatesURL "https://github.com/yomismtz/Investigacio-analisis-cefalometricos/releases/latest"
 
 [Setup]
+ShowLanguageDialog=yes
 AppId={{9EBE24F2-1F99-49D3-9D08-1DAB4A5E0168}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
@@ -19,7 +20,7 @@ DefaultDirName={localappdata}\\Programs\\YOM DENTAL
 DefaultGroupName=YOM Dental
 DisableProgramGroupPage=yes
 OutputDir=..\\dist-installer-yom-dental
-OutputBaseFilename=YOM_Dental_Cefalometria_Setup_v0.16.9
+OutputBaseFilename=YOM_Dental_Cefalometria_Setup_v0.16.10
 SetupIconFile=assets\\yom_dental.ico
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 UninstallDisplayIcon={app}\\{#MyAppExeName}
@@ -37,7 +38,7 @@ VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=YOM DENTAL · Análisis clínico sin conexión
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
-VersionInfoVersion=0.16.9
+VersionInfoVersion=0.16.10
 VersionInfoCopyright=© 2026 Yomira Salgado Martínez
 
 [Languages]
