@@ -900,3 +900,8 @@ class ResearchDB:
         """Create a consistent and hash-verified compatibility backup."""
         from yornis_backup_v015 import create_backup
         return create_backup(self, study_id, target_zip)
+
+    def restore_backup_archive(self, source: str | Path, destination: str | Path, secret: str = "") -> dict:
+        """Verify and restore a study backup into a separate folder."""
+        from yornis_backup_v015 import restore_backup_archive
+        return restore_backup_archive(self, source, destination, secret)
