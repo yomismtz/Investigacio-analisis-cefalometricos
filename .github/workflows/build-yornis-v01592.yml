@@ -404,8 +404,28 @@ jobs:
           for bird in ('Agaporni','Tucán','Pavorreal','Ninfa','Faisán','Quetzal','Guacamaya Roja','Guacamaya Azul','Búho','Colibrí','Flamenco','Colorín siete colores','Tángara del paraíso'):
               image = make_avatar_photo(l, 64, bird)
               assert image.width() > 0 and image.height() > 0
+          from yornis_reference_help_v0156 import open_reference_help
+          from yornis_virtual_assistant_v0157 import open_assistant
+          open_reference_help(l); l.update()
+          reference_window = l._yornis_reference_window_v0156
+          open_reference_help(l); l.update()
+          assert l._yornis_reference_window_v0156 is reference_window
+          assert reference_window.winfo_exists()
+          rx, ry = reference_window.winfo_rootx(), reference_window.winfo_rooty()
+          rw, rh = reference_window.winfo_width(), reference_window.winfo_height()
+          assert rx >= 0 and ry >= 0 and rx + rw <= l.winfo_screenwidth() and ry + rh <= l.winfo_screenheight()
+          reference_window.destroy(); l.update()
+          open_assistant(l); l.update()
+          assistant_window = l._yornis_assistant_window_v0157
+          open_assistant(l); l.update()
+          assert l._yornis_assistant_window_v0157 is assistant_window
+          assert assistant_window.winfo_exists()
+          ax, ay = assistant_window.winfo_rootx(), assistant_window.winfo_rooty()
+          aw, ah = assistant_window.winfo_width(), assistant_window.winfo_height()
+          assert ax >= 0 and ay >= 0 and ax + aw <= l.winfo_screenwidth() and ay + ah <= l.winfo_screenheight()
+          assistant_window.destroy(); l.update()
           l.destroy()
-          print('YOM DENTAL v0.16.10 THIRTEEN PALETTES + OFFLINE GUI OK')
+          print('YOM DENTAL v0.16.10 THIRTEEN PALETTES + OFFLINE GUI + SINGLETON DIALOGS OK')
           '@ | python -
 
       - name: Build application
