@@ -524,7 +524,8 @@ jobs:
           - Fórmulas cefalométricas, 106 mediciones y 17 tablas de referencia conservadas.
           '@ | Set-Content -Encoding utf8 release-notes.md
 
-          $tag='v0.16.11'
+          # Use a unique release tag; v0.16.11 is already tied to an earlier build.
+          $tag='v0.16.11-build2'
           $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.11.exe'
           $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.11_Portable.zip'
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
