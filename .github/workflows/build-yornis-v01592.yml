@@ -1,6 +1,7 @@
 name: Build YOM Dental · Cefalometría
 # v0.16.6.1: final regression coverage for calibration, image identity and finite geometry
 # Build request: 2026-11-27 · YOM DENTAL Windows x64
+# Rebuild stable Windows installer after release-tag collision fix.
 
 on:
   push:
