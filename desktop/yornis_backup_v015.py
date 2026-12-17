@@ -90,7 +90,7 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
             raise ValueError("El respaldo contiene nombres de archivo duplicados.")
         for name in names:
             path = PurePosixPath(name)
-            if path.is_absolute() or ".." in path.parts:
+            if path.is_absolute() or ".." in path.parts or "\\" in name or not name:
                 raise ValueError("El respaldo contiene una ruta insegura.")
         if _MANIFEST_MEMBER not in names:
             raise ValueError("El respaldo no contiene manifiesto.")
@@ -112,6 +112,14 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
             integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
             foreign_key_errors = con.execute("PRAGMA foreign_key_check").fetchall()
             study_count = con.execute("SELECT COUNT(*) FROM studies").fetchone()[0]
+            study_row = con.execute("SELECT * FROM studies LIMIT 1").fetchone()
+            study_columns = {row[1] for row in con.execute("PRAGMA table_info(studies)")}
+            study_title = study_row["title"] if study_row is not None and "title" in study_columns else ""
+            restored_study_id = study_row["id"] if study_row is not None else manifest.get("study_id")
+            case_count = 0
+            case_columns = {row[1] for row in con.execute("PRAGMA table_info(cases)")}
+            if "study_id" in case_columns:
+                case_count = con.execute("SELECT COUNT(*) FROM cases WHERE study_id=?", (restored_study_id,)).fetchone()[0]
         if integrity != "ok" or foreign_key_errors:
             raise sqlite3.DatabaseError("La base de datos del respaldo no superó las comprobaciones de integridad.")
         if study_count != 1:
@@ -122,6 +130,8 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
         "file_count": len(expected),
         "created_at": manifest.get("created_at", ""),
         "study_id": manifest.get("study_id"),
+        "study_title": study_title,
+        "case_count": int(case_count),
         "database_integrity": integrity,
     }
 
@@ -176,35 +186,49 @@ def create_backup(db, study_id: int, target: str | Path, secret: str = "") -> st
 
 
 def restore_backup_archive(db, source: str | Path, destination: str | Path, secret: str = "") -> dict:
-    """Verify then restore an archive into a separate folder; never overwrite the active database."""
+    """Verify and atomically restore an archive into a new, isolated folder.
+
+    The destination must not exist. The active research database is never opened
+    for writing and an incomplete restore is removed with its staging directory.
+    """
     verification = verify_backup(source, secret)
     destination = Path(destination)
-    destination.mkdir(parents=True, exist_ok=True)
-    restored_database = destination / "database" / "yomceph_research.sqlite3"
-    restored_database.parent.mkdir(parents=True, exist_ok=True)
-    with _archive_reader(source, secret) as archive:
-        names = archive.namelist()
-        database_member = _DATABASE_MEMBER if _DATABASE_MEMBER in names else _DATABASE_COMPAT_MEMBER
-        restored_database.write_bytes(archive.read(database_member))
-        restored_files = 0
-        for name in names:
-            if not name.startswith("study_files/"):
-                continue
-            relative = PurePosixPath(name).relative_to("study_files")
-            output = destination / "study_files" / Path(*relative.parts)
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_bytes(archive.read(name))
-            restored_files += 1
-    with closing(sqlite3.connect(restored_database)) as con:
-        integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
-    if integrity != "ok":
-        raise sqlite3.DatabaseError("La base restaurada no superó integrity_check.")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        raise FileExistsError(f"La carpeta de destino ya existe: {destination}")
+
+    with tempfile.TemporaryDirectory(prefix="yornis_restore_", dir=destination.parent) as temp_dir:
+        staging = Path(temp_dir) / "recovered"
+        staging.mkdir()
+        restored_database = staging / "database" / "yomceph_research.sqlite3"
+        restored_database.parent.mkdir(parents=True, exist_ok=True)
+        with _archive_reader(source, secret) as archive:
+            names = archive.namelist()
+            database_member = _DATABASE_MEMBER if _DATABASE_MEMBER in names else _DATABASE_COMPAT_MEMBER
+            restored_database.write_bytes(archive.read(database_member))
+            restored_files = 0
+            for name in names:
+                if not name.startswith("study_files/"):
+                    continue
+                relative = PurePosixPath(name).relative_to("study_files")
+                output = staging / "study_files" / Path(*relative.parts)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(archive.read(name))
+                restored_files += 1
+        with closing(sqlite3.connect(restored_database)) as con:
+            integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
+            foreign_key_errors = con.execute("PRAGMA foreign_key_check").fetchall()
+        if integrity != "ok" or foreign_key_errors:
+            raise sqlite3.DatabaseError("La base restaurada no superó las comprobaciones de integridad.")
+        staging.rename(destination)
+
     return {
         "integrity": integrity,
-        "database": str(restored_database),
+        "database": str(destination / "database" / "yomceph_research.sqlite3"),
         "files_restored": restored_files,
         "study_id": verification.get("study_id"),
         "encrypted": verification.get("encrypted", False),
+        "destination": str(destination),
     }
 
 
