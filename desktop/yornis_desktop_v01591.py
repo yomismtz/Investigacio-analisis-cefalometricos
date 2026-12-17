@@ -23,7 +23,6 @@ class Launcher(previous.Launcher):
         # place()-positioned buttons on the root. Remove those duplicate widgets
         # after all startup helpers have had a chance to attach them.
         self.bind("<F1>", lambda _e: reference_help.open_reference_help(self), add="+")
-        self.bind("<Control-k>", lambda _e: assistant.open_assistant(self), add="+")
         self.after_idle(self._remove_duplicate_floating_controls)
 
     def _rebuild_quality_launcher(self):
