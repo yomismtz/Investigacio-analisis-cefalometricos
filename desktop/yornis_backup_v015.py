@@ -7,6 +7,7 @@ import json
 import sqlite3
 import tempfile
 import zipfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -33,11 +34,12 @@ def _archive_reader(target: str | Path, secret: str = ""):
 
 def _study_scoped_snapshot(db_path: str | Path, study_id: int, snapshot: Path) -> None:
     """Copy the live WAL database and remove every other study from the snapshot."""
-    with sqlite3.connect(db_path, timeout=15) as source:
-        with sqlite3.connect(snapshot) as destination:
-            source.backup(destination)
-            destination.execute("PRAGMA foreign_keys=OFF")
-            tables = [
+    source = sqlite3.connect(db_path, timeout=15)
+    destination = sqlite3.connect(snapshot)
+    try:
+        source.backup(destination)
+        destination.execute("PRAGMA foreign_keys=OFF")
+        tables = [
                 row[0] for row in destination.execute(
                     "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
                 ).fetchall()
@@ -70,9 +72,14 @@ def _study_scoped_snapshot(db_path: str | Path, study_id: int, snapshot: Path) -
             integrity = destination.execute("PRAGMA integrity_check").fetchone()[0]
             if integrity != "ok":
                 raise sqlite3.DatabaseError(f"La base de datos no superó integrity_check: {integrity}")
-            foreign_key_errors = destination.execute("PRAGMA foreign_key_check").fetchall()
-            if foreign_key_errors:
-                raise sqlite3.DatabaseError("El respaldo contiene relaciones de base de datos incompletas.")
+        foreign_key_errors = destination.execute("PRAGMA foreign_key_check").fetchall()
+        if foreign_key_errors:
+            raise sqlite3.DatabaseError("El respaldo contiene relaciones de base de datos incompletas.")
+    finally:
+        try:
+            destination.close()
+        finally:
+            source.close()
 
 
 def verify_backup(target: str | Path, secret: str = "") -> dict:
@@ -101,7 +108,7 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
     with tempfile.TemporaryDirectory(prefix="yornis_backup_verify_") as temp_dir:
         database_path = Path(temp_dir) / "research.sqlite3"
         database_path.write_bytes(database_bytes)
-        with sqlite3.connect(database_path) as con:
+        with closing(sqlite3.connect(database_path)) as con:
             integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
             foreign_key_errors = con.execute("PRAGMA foreign_key_check").fetchall()
             study_count = con.execute("SELECT COUNT(*) FROM studies").fetchone()[0]
@@ -188,7 +195,7 @@ def restore_backup_archive(db, source: str | Path, destination: str | Path, secr
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(archive.read(name))
             restored_files += 1
-    with sqlite3.connect(restored_database) as con:
+    with closing(sqlite3.connect(restored_database)) as con:
         integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
     if integrity != "ok":
         raise sqlite3.DatabaseError("La base restaurada no superó integrity_check.")
