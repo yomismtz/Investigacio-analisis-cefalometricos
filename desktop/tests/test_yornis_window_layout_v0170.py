@@ -11,7 +11,51 @@ if str(HERE) not in sys.path:
 from yornis_window_layout_v0170 import fit_window_geometry
 
 
+class FakeWindow:
+    def __init__(self):
+        self.exists = True
+        self.calls = []
+        self.destroy_handler = None
+    def winfo_exists(self): return self.exists
+    def deiconify(self): self.calls.append("deiconify")
+    def lift(self): self.calls.append("lift")
+    def focus_force(self): self.calls.append("focus")
+    def bind(self, event, callback, add=None): self.destroy_handler = callback
+
+
+class FakeOwner:
+    pass
+
+
 class WindowLayoutTests(unittest.TestCase):
+    def test_existing_singleton_window_is_raised_instead_of_recreated(self):
+        from yornis_window_layout_v0170 import focus_existing_window
+        owner = FakeOwner()
+        window = FakeWindow()
+        owner.dialog = window
+        self.assertIs(focus_existing_window(owner, "dialog"), window)
+        self.assertEqual(window.calls, ["deiconify", "lift", "focus"])
+
+    def test_destroyed_singleton_reference_is_cleared(self):
+        from yornis_window_layout_v0170 import focus_existing_window
+        owner = FakeOwner()
+        window = FakeWindow()
+        window.exists = False
+        owner.dialog = window
+        self.assertIsNone(focus_existing_window(owner, "dialog"))
+        self.assertIsNone(owner.dialog)
+
+    def test_singleton_registry_clears_owner_reference_on_destroy(self):
+        from yornis_window_layout_v0170 import register_singleton_window
+        owner = FakeOwner()
+        window = FakeWindow()
+        register_singleton_window(owner, "dialog", window)
+        self.assertIs(owner.dialog, window)
+        class Event: pass
+        event = Event(); event.widget = window
+        window.destroy_handler(event)
+        self.assertIsNone(owner.dialog)
+
     def test_tiny_screen_never_places_window_outside_display(self):
         width, height, x, y = fit_window_geometry(800, 600, 320, 200, margin=12)
         self.assertLessEqual(width, 320)
