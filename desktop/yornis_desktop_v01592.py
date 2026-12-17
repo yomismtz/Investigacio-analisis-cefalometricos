@@ -9,7 +9,7 @@ import yornis_window_layout_v0170 as window_layout
 modern_ui.install()
 window_layout.install()
 
-APP_VERSION = "0.16.10 Zoom + calibración integrada · Identidad YOM Dental"
+APP_VERSION = "0.16.11 Zoom + calibración integrada · Restauración segura de investigación · Identidad YOM Dental"
 
 
 class Launcher(previous.Launcher):
