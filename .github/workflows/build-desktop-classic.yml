@@ -1,13 +1,6 @@
 name: Build YomCeph Desktop Classic
-
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'desktop/**'
-      - '.github/workflows/build-desktop-classic.yml'
-
 permissions:
   contents: read
 
