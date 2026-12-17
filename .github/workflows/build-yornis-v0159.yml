@@ -1,13 +1,6 @@
 name: Build Yornis v0.15.9 Bird Chorus
-
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - '.github/workflows/build-yornis-v0159.yml'
-
 permissions:
   contents: read
 
