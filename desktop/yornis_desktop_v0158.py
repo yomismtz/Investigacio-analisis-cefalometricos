@@ -25,7 +25,6 @@ class Launcher(previous.Launcher):
         self.minsize(760, 600)
         self.resizable(True, True)
         quality.apply_window(self, context="launcher")
-        assistant.attach_assistant_button(self, compact=True)
 
     def _rebuild_quality_launcher(self):
         for child in self.winfo_children():
@@ -294,7 +293,6 @@ class Launcher(previous.Launcher):
         yornis_theme.apply_theme(name)
         self._rebuild_quality_launcher()
         quality.apply_window(self, context="launcher")
-        assistant.attach_assistant_button(self, compact=True)
         try:
             self.after_idle(lambda p=position: self._scroll_canvas.yview_moveto(p))
         except Exception:
