@@ -246,6 +246,6 @@ def install(workspace_class=None):
         old_bindings = workspace_class._bindings
         def bindings_with_checklist(self):
             old_bindings(self)
-            self.bind("<Control-k>", lambda e: self.case_checklist_dialog())
+            self.bind("<Control-Shift-k>", lambda e: self.case_checklist_dialog())
         workspace_class._bindings = bindings_with_checklist
     _INSTALLED = True
