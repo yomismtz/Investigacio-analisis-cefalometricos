@@ -46,7 +46,7 @@ class ResearchDataProtectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             db = ResearchDB(Path(temp) / "research.sqlite3")
             study_id = db.create_study("Backup integrity")
-            study_root = db.study_root(study_id)
+            study_root = Path(db.db_path).parent / f"study_{study_id:04d}"
             study_root.mkdir(parents=True, exist_ok=True)
             (study_root / "radiograph.bin").write_bytes(b"radiograph-test-data")
             target = Path(temp) / "plain-backup.zip"
