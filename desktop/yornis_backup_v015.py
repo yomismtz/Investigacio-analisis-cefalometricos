@@ -113,9 +113,9 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
             foreign_key_errors = con.execute("PRAGMA foreign_key_check").fetchall()
             study_count = con.execute("SELECT COUNT(*) FROM studies").fetchone()[0]
             study_row = con.execute("SELECT * FROM studies LIMIT 1").fetchone()
-            study_columns = {row[1] for row in con.execute("PRAGMA table_info(studies)")}
-            study_title = study_row["title"] if study_row is not None and "title" in study_columns else ""
-            restored_study_id = study_row["id"] if study_row is not None else manifest.get("study_id")
+            study_column_names = [row[1] for row in con.execute("PRAGMA table_info(studies)")]
+            study_title = study_row[study_column_names.index("title")] if study_row is not None and "title" in study_column_names else ""
+            restored_study_id = study_row[study_column_names.index("id")] if study_row is not None and "id" in study_column_names else manifest.get("study_id")
             case_count = 0
             case_columns = {row[1] for row in con.execute("PRAGMA table_info(cases)")}
             if "study_id" in case_columns:
