@@ -6,6 +6,7 @@ import os
 import random
 import shutil
 import tkinter as tk
+from datetime import datetime
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
 
@@ -107,7 +108,7 @@ class ResearchWorkspace(tk.Tk):
 
     def _build_menu(self):
         m=tk.Menu(self)
-        f=tk.Menu(m,tearoff=0); f.add_command(label=self.T("Nueva investigación","New study"),command=self.new_study); f.add_command(label=self.T("Abrir/continuar investigación","Open/resume study"),command=self.choose_study); f.add_separator(); f.add_command(label=self.T("Respaldar investigación…","Back up study…"),command=self.backup); f.add_separator(); f.add_command(label=self.T("Salir","Exit"),command=self.on_close); m.add_cascade(label=self.T("ARCHIVO","FILE"),menu=f)
+        f=tk.Menu(m,tearoff=0); f.add_command(label=self.T("Nueva investigación","New study"),command=self.new_study); f.add_command(label=self.T("Abrir/continuar investigación","Open/resume study"),command=self.choose_study); f.add_separator(); f.add_command(label=self.T("Respaldar investigación…","Back up study…"),command=self.backup); f.add_command(label=self.T("Restaurar respaldo…","Restore backup…"),command=self.restore_backup); f.add_separator(); f.add_command(label=self.T("Salir","Exit"),command=self.on_close); m.add_cascade(label=self.T("ARCHIVO","FILE"),menu=f)
         r=tk.Menu(m,tearoff=0); r.add_command(label=self.T("Bloquear protocolo","Lock protocol"),command=self.lock_protocol); r.add_command(label=self.T("Muestra de reproducibilidad…","Reproducibility sample…"),command=self.repro_sample); r.add_command(label=self.T("Orden aleatorio","Random order"),command=self.toggle_random); r.add_command(label=self.T("Revisar trazado","Review tracing"),command=self.start_review); m.add_cascade(label=self.T("INVESTIGACIÓN","RESEARCH"),menu=r)
         h=tk.Menu(m,tearoff=0); h.add_command(label=self.T("Ayuda de atajos (F1)","Shortcut help (F1)"),command=self.show_help); h.add_command(label=self.T("Acerca de YOM DENTAL","About YOM DENTAL"),command=self.about); m.add_cascade(label=self.T("AYUDA","HELP"),menu=h)
         self.config(menu=m)
@@ -199,7 +200,7 @@ class ResearchWorkspace(tk.Tk):
         p=self.export_tab
         ttk.Label(p,text=self.T("Exportación y respaldo","Export and backup"),style="Title.TLabel").pack(anchor="w",pady=(0,10))
         grid=ttk.Frame(p); grid.pack(anchor="nw")
-        buttons=[(self.T("CSV ancho · listo para SPSS/R/Jamovi","Wide CSV · SPSS/R/Jamovi ready"),self.export_wide),(self.T("CSV largo","Long CSV"),self.export_long),(self.T("Excel completo","Complete Excel"),self.export_xlsx),(self.T("JSON respaldo de datos","JSON data bundle"),self.export_json),(self.T("Auditoría CSV","Audit CSV"),self.export_audit),(self.T("Informe PDF de investigación","Study PDF report"),self.export_study_report),(self.T("Informe PDF del caso actual","Current case PDF"),self.export_case_report),(self.T("Respaldo cifrado AES · base e imágenes","AES-encrypted backup · database and images"),self.backup)]
+        buttons=[(self.T("CSV ancho · listo para SPSS/R/Jamovi","Wide CSV · SPSS/R/Jamovi ready"),self.export_wide),(self.T("CSV largo","Long CSV"),self.export_long),(self.T("Excel completo","Complete Excel"),self.export_xlsx),(self.T("JSON respaldo de datos","JSON data bundle"),self.export_json),(self.T("Auditoría CSV","Audit CSV"),self.export_audit),(self.T("Informe PDF de investigación","Study PDF report"),self.export_study_report),(self.T("Informe PDF del caso actual","Current case PDF"),self.export_case_report),(self.T("Respaldo cifrado AES · base e imágenes","AES-encrypted backup · database and images"),self.backup),(self.T("Restaurar respaldo verificado…","Restore verified backup…"),self.restore_backup)]
         for i,(label,cmd) in enumerate(buttons): ttk.Button(grid,text=label,command=cmd,width=44).grid(row=i//2,column=i%2,padx=5,pady=5,sticky="ew")
         ttk.Label(p,text=self.T("Los datos originales, resultados, landmarks y auditoría se mantienen separados. Los casos excluidos permanecen disponibles para auditoría.","Original data, results, landmarks and audit are stored separately. Excluded cases remain available for audit."),wraplength=850).pack(anchor="w",pady=14)
 
@@ -711,6 +712,93 @@ class ResearchWorkspace(tk.Tk):
             )
         except Exception as exc:
             messagebox.showerror("YOM DENTAL", str(exc), parent=self)
+    def restore_backup(self):
+        """Restore a verified research archive into a new, isolated folder."""
+        source = filedialog.askopenfilename(
+            parent=self,
+            title=self.T("Seleccionar respaldo de investigación", "Select research backup"),
+            filetypes=[("Respaldo YOM DENTAL", "*.zip"), ("Todos los archivos", "*.*")],
+        )
+        if not source:
+            return
+        secret = simpledialog.askstring(
+            "YOM DENTAL",
+            self.T("Contraseña del respaldo (déjala vacía si no está cifrado):",
+                   "Backup password (leave blank if it is not encrypted):"),
+            show="•",
+            parent=self,
+        )
+        if secret is None:
+            return
+        try:
+            from yornis_backup_v015 import verify_backup
+            check = verify_backup(source, secret)
+        except Exception as exc:
+            messagebox.showerror("YOM DENTAL", self.T(
+                f"No se pudo verificar el respaldo. No se restauró ningún archivo.\n\n{exc}",
+                f"The backup could not be verified. No files were restored.\n\n{exc}"
+            ), parent=self)
+            return
+
+        preview = self.T(
+            "Respaldo verificado correctamente.\n\n"
+            f"Investigación: {check.get('study_title') or 'Sin título'}\n"
+            f"ID: {check.get('study_id')}\n"
+            f"Casos: {check.get('case_count', 'No disponible')}\n"
+            f"Archivos comprobados: {check['file_count']}\n"
+            f"Fecha: {check.get('created_at') or 'No disponible'}\n"
+            f"Cifrado AES: {'Sí' if check.get('encrypted') else 'No'}\n"
+            f"Integridad SQLite: {check['database_integrity']}\n\n"
+            "La restauración creará una copia independiente. No reemplazará la base activa.",
+            "Backup verified successfully.\n\n"
+            f"Study: {check.get('study_title') or 'Untitled'}\n"
+            f"ID: {check.get('study_id')}\n"
+            f"Cases: {check.get('case_count', 'Not available')}\n"
+            f"Files checked: {check['file_count']}\n"
+            f"Created: {check.get('created_at') or 'Not available'}\n"
+            f"AES encrypted: {'Yes' if check.get('encrypted') else 'No'}\n"
+            f"SQLite integrity: {check['database_integrity']}\n\n"
+            "Restoration creates an independent copy. It will not replace the active database.",
+        )
+        if not messagebox.askokcancel("YOM DENTAL", preview + self.T(
+            "\n\n¿Continuar con la restauración?", "\n\nContinue with restoration?"
+        ), parent=self):
+            return
+
+        parent_dir = filedialog.askdirectory(
+            parent=self,
+            title=self.T("Elegir carpeta donde guardar la copia recuperada",
+                         "Choose where to save the recovered copy"),
+            initialdir=str(RESEARCH_DIR),
+            mustexist=True,
+        )
+        if not parent_dir:
+            return
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        base_name = f"investigacion_recuperada_{check.get('study_id')}_{stamp}"
+        destination = Path(parent_dir) / base_name
+        suffix = 1
+        while destination.exists():
+            destination = Path(parent_dir) / f"{base_name}_{suffix}"
+            suffix += 1
+        try:
+            result = self.db.restore_backup_archive(source, destination, secret)
+            messagebox.showinfo("YOM DENTAL", self.T(
+                f"Restauración completada y verificada.\n\n"
+                f"Archivos recuperados: {result['files_restored']}\n"
+                f"Base de datos: {result['database']}\n"
+                "La base de datos activa no fue modificada.",
+                f"Restoration completed and verified.\n\n"
+                f"Files recovered: {result['files_restored']}\n"
+                f"Database: {result['database']}\n"
+                "The active database was not modified."
+            ), parent=self)
+        except Exception as exc:
+            messagebox.showerror("YOM DENTAL", self.T(
+                f"No se completó la restauración: {exc}",
+                f"Restoration did not complete: {exc}"
+            ), parent=self)
+
     def repro_sample(self):
         if not self.study_id:return
         n=simpledialog.askinteger("YOM DENTAL",self.T("Número de casos completos para repetir:","Number of complete cases to repeat:"),minvalue=1,maxvalue=MAX_CASES,parent=self)

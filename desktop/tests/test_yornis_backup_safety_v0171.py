@@ -12,7 +12,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from research_db import ResearchDB, _schema_needs_migration_snapshot
-from yornis_backup_v015 import create_backup, verify_backup
+from yornis_backup_v015 import create_backup, restore_backup_archive, verify_backup
 
 
 class ResearchDataProtectionTests(unittest.TestCase):
@@ -57,9 +57,45 @@ class ResearchDataProtectionTests(unittest.TestCase):
             create_backup(db, study_id, target)
             result = verify_backup(target)
             self.assertTrue(result["valid"])
+            self.assertEqual(result["study_title"], "Backup integrity")
+            self.assertEqual(result["study_id"], study_id)
             self.assertFalse(result["encrypted"])
             self.assertEqual(result["database_integrity"], "ok")
             self.assertGreaterEqual(result["file_count"], 2)
+
+    def test_restore_creates_isolated_copy_and_refuses_existing_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            db = ResearchDB(root / "active" / "research.sqlite3")
+            study_id = db.create_study("Restore preview study")
+            study_root = Path(db.db_path).parent / f"study_{study_id:04d}"
+            study_root.mkdir(parents=True, exist_ok=True)
+            (study_root / "image.dat").write_bytes(b"image-content")
+            backup = root / "study.zip"
+            create_backup(db, study_id, backup, "restore-pass")
+            active_before = Path(db.db_path).read_bytes()
+            destination = root / "recovered"
+            result = restore_backup_archive(db, backup, destination, "restore-pass")
+            self.assertEqual(result["integrity"], "ok")
+            self.assertEqual(result["study_id"], study_id)
+            self.assertEqual(result["files_restored"], 1)
+            self.assertEqual((destination / "study_files" / "image.dat").read_bytes(), b"image-content")
+            self.assertTrue(Path(result["database"]).is_file())
+            self.assertEqual(Path(db.db_path).read_bytes(), active_before)
+            with self.assertRaises(FileExistsError):
+                restore_backup_archive(db, backup, destination, "restore-pass")
+
+    def test_wrong_password_does_not_create_restore_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            db = ResearchDB(root / "research.sqlite3")
+            study_id = db.create_study("Password check")
+            backup = root / "encrypted.zip"
+            create_backup(db, study_id, backup, "correct-password")
+            destination = root / "must-not-exist"
+            with self.assertRaises(Exception):
+                restore_backup_archive(db, backup, destination, "wrong-password")
+            self.assertFalse(destination.exists())
 
     def test_aes_backup_requires_correct_passphrase_and_verifies(self):
         with tempfile.TemporaryDirectory() as temp:
