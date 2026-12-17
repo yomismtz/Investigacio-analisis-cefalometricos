@@ -124,6 +124,8 @@ def verify_backup(target: str | Path, secret: str = "") -> dict:
             raise sqlite3.DatabaseError("La base de datos del respaldo no superó las comprobaciones de integridad.")
         if study_count != 1:
             raise ValueError("El respaldo debe contener exactamente una investigación.")
+        if restored_study_id is not None and manifest.get("study_id") is not None and int(restored_study_id) != int(manifest["study_id"]):
+            raise ValueError("El ID de investigación del manifiesto no coincide con la base de datos.")
     return {
         "valid": True,
         "encrypted": bool(manifest.get("encrypted")),
