@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import unittest
@@ -18,7 +19,8 @@ class ResearchDataProtectionTests(unittest.TestCase):
     def test_old_schema_is_snapshotted_before_columns_are_migrated(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "research.sqlite3"
-            with sqlite3.connect(path) as con:
+            con = sqlite3.connect(path)
+            try:
                 con.executescript("""
                     CREATE TABLE studies (id INTEGER PRIMARY KEY);
                     CREATE TABLE cases (id INTEGER PRIMARY KEY, study_id INTEGER, status TEXT, file_hash TEXT);
@@ -29,10 +31,12 @@ class ResearchDataProtectionTests(unittest.TestCase):
                     INSERT INTO landmarks(id,case_id,protocol_version) VALUES (8,7,1);
                     INSERT INTO results(id,case_id,protocol_version) VALUES (9,7,1);
                 """)
+            finally:
+                con.close()
             self.assertTrue(_schema_needs_migration_snapshot(path))
             db = ResearchDB(path)
             self.assertTrue(db.pre_migration_snapshot.is_file())
-            with sqlite3.connect(db.pre_migration_snapshot) as old:
+            with closing(sqlite3.connect(db.pre_migration_snapshot)) as old:
                 self.assertEqual(old.execute("SELECT file_hash FROM cases WHERE id=7").fetchone()[0], "abc")
             with db.connect() as con:
                 case_columns = {r[1] for r in con.execute("PRAGMA table_info(cases)")}
