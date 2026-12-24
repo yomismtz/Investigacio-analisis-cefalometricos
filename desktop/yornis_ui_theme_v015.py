@@ -16,13 +16,22 @@ def install(workspace_class):
     def build_menu(self):
         old_menu(self);menu=self.nametowidget(self['menu']);appearance=tk.Menu(menu,tearoff=0)
         for name in yornis_theme.theme_names():appearance.add_command(label=name+(' · predeterminado' if name=='Agaporni' else ''),command=lambda n=name:change_theme(self,n))
-        appearance.add_separator();appearance.add_command(label=self.T('Tamaño de puntos…','Landmark size…'),command=lambda:choose_radius(self));menu.add_cascade(label=self.T('APARIENCIA','APPEARANCE'),menu=appearance)
+        appearance.add_separator()
+        vision_var=tk.BooleanVar(value=yornis_theme.color_vision_enabled())
+        self._yornis_color_vision_var=vision_var
+        appearance.add_checkbutton(
+            label=self.T('Modo para daltonismo','Color-vision mode'),
+            variable=vision_var,
+            command=lambda:change_color_vision(self,vision_var.get()),
+        )
+        appearance.add_command(label=self.T('Tamaño de puntos…','Landmark size…'),command=lambda:choose_radius(self))
+        menu.add_cascade(label=self.T('APARIENCIA','APPEARANCE'),menu=appearance)
     workspace_class._build_menu=build_menu
     workspace_class.redraw=lambda self:redraw_small(self)
     _INSTALLED=True
 
 def apply_widget_style(app):
-    t=yornis_theme.THEMES[yornis_theme.current_theme_name()];app.configure(bg=t['bg']);s=ttk.Style(app)
+    t=yornis_theme.active_theme_tokens();app.configure(bg=t['bg']);s=ttk.Style(app)
     s.configure('TFrame',background=t['bg']);s.configure('Panel.TFrame',background=t['panel']);s.configure('Title.TLabel',background=t['bg'],foreground=yornis_theme.accessible_text(t['primary_dark'],t['bg']));s.configure('Heading.TLabel',background=t['panel'],foreground=yornis_theme.accessible_text(t['primary'],t['panel']));s.configure('Muted.TLabel',background=t['panel'],foreground=yornis_theme.accessible_text(t['muted'],t['panel']));s.configure('Treeview',fieldbackground=t['panel'],background=t['panel'],foreground=yornis_theme.accessible_text(t['text'],t['panel']));s.configure('Treeview.Heading',background=t['panel_alt'],foreground=yornis_theme.accessible_text(t['primary_dark'],t['panel_alt']))
     if hasattr(app,'canvas'):app.canvas.configure(bg=t['canvas'])
     if hasattr(app,'chart'):app.chart.configure(bg=t['panel'],highlightbackground=t['border'])
@@ -33,11 +42,35 @@ def apply_widget_style(app):
 
 def change_theme(app,name):
     yornis_theme.apply_theme(name);apply_widget_style(app)
+    try:
+        import yornis_modern_ui_v0160 as modern_ui
+        modern_ui.apply_modern_styles(app)
+    except Exception:
+        pass
     if hasattr(app,'refresh_status_buttons'):app.refresh_status_buttons()
     if hasattr(app,'refresh_cases'):app.refresh_cases()
     if hasattr(app,'refresh_dashboard'):app.refresh_dashboard()
     if hasattr(app,'redraw'):app.redraw()
     app.status.config(text=app.T(f'Tema {name} aplicado',f'{name} theme applied'))
+
+
+def change_color_vision(app, enabled):
+    yornis_theme.set_color_vision_mode(bool(enabled))
+    apply_widget_style(app)
+    try:
+        import yornis_modern_ui_v0160 as modern_ui
+        modern_ui.apply_modern_styles(app)
+    except Exception:
+        pass
+    if hasattr(app,'refresh_status_buttons'):app.refresh_status_buttons()
+    if hasattr(app,'refresh_cases'):app.refresh_cases()
+    if hasattr(app,'refresh_dashboard'):app.refresh_dashboard()
+    if hasattr(app,'redraw'):app.redraw()
+    label=app.T('Modo para daltonismo activado' if enabled else 'Modo para daltonismo desactivado',
+                'Color-vision mode enabled' if enabled else 'Color-vision mode disabled')
+    try:app.status.config(text=label)
+    except Exception:pass
+
 
 def choose_radius(app):
     value=simpledialog.askinteger('Yornis',app.T('Radio visible del punto (1–6 px). Recomendado: 2 px.','Visible landmark radius (1–6 px). Recommended: 2 px.'),initialvalue=yornis_theme.landmark_radius(),minvalue=1,maxvalue=6,parent=app)
