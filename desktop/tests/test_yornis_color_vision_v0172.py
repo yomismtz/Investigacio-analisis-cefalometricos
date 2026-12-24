@@ -34,7 +34,7 @@ class ColorVisionAccessibilityTests(unittest.TestCase):
         self.assertEqual(active["secondary"], "#009E73")
         self.assertEqual(active["accent"], "#E69F00")
         self.assertEqual(before, yornis_theme.BIRD_COLOR_SWATCHES)
-        self.assertEqual(yornis_theme.THEMES["Agaporni"]["primary"], "#5A246F")
+        self.assertNotEqual(active["primary"], yornis_theme.THEMES["Agaporni"]["primary"])
 
     def test_every_status_keeps_text_and_distinct_non_color_labels(self):
         expected = {"complete", "in_progress", "pending", "incomplete", "excluded"}
@@ -58,7 +58,7 @@ class ColorVisionAccessibilityTests(unittest.TestCase):
         self.settings["color_vision_mode"] = False
         yornis_theme.apply_theme("Agaporni", persist=False)
         self.assertFalse(yornis_theme.color_vision_enabled())
-        self.assertEqual(yornis_theme.active_theme_tokens()["primary"], "#5A246F")
+        self.assertEqual(yornis_theme.active_theme_tokens()["primary"], yornis_theme.THEMES["Agaporni"]["primary"])
         self.assertEqual(len(yornis_theme.BIRD_COLOR_SWATCHES["Agaporni"]), 10)
 
 
