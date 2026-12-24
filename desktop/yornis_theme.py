@@ -143,6 +143,25 @@ THEMES = {
 assert all(len(colors) == 10 for colors in BIRD_COLOR_SWATCHES.values()), 'Each bird palette must contain exactly ten colors.'
 _apply_bird_color_sets()
 
+# A color-vision-accessible semantic overlay. Species palettes and their ten
+# original swatches remain untouched; only functional UI/status/tracing colors
+# change while this mode is enabled.
+COLOR_VISION_PALETTE = {
+    "primary": "#0072B2",       # blue
+    "primary_dark": "#004C78",
+    "primary_soft": "#DCECF6",
+    "secondary": "#009E73",     # bluish green
+    "secondary_dark": "#006B4E",
+    "accent": "#E69F00",        # orange
+    "accent_soft": "#FFF1CC",
+    "tertiary": "#CC79A7",      # reddish purple
+    "warning": "#E69F00",
+    "danger": "#D55E00",        # vermillion
+    "border": "#B8C7D1",
+    "panel_alt": "#EAF0F4",
+}
+
+
 BRAND_LOGO_FILES = {
     "Agaporni": "Logo YOM Dental Agaporni Multicolor.png",
     "Tucán": "Logotipo Yom Dental Tucán en degradado tropical.png",
@@ -232,6 +251,81 @@ def contrast_audit() -> dict[str, float]:
     }
 
 
+
+def color_vision_enabled() -> bool:
+    """Whether the accessible semantic color mode is enabled."""
+    return bool(load_settings().get("color_vision_mode", False))
+
+
+def set_color_vision_mode(enabled: bool, persist: bool = True) -> None:
+    """Toggle accessible functional colors without changing bird identity."""
+    settings = load_settings()
+    settings["color_vision_mode"] = bool(enabled)
+    if persist:
+        save_settings(settings)
+    apply_theme(current_theme_name(), persist=False)
+
+
+def active_theme_tokens() -> dict:
+    """Return current bird theme with an optional accessible semantic overlay."""
+    tokens = dict(THEMES[current_theme_name()])
+    if color_vision_enabled():
+        tokens.update(COLOR_VISION_PALETTE)
+    return tokens
+
+
+def _apply_color_vision_tokens() -> None:
+    """Apply redundant, high-contrast colors to statuses and radiograph tracing."""
+    if not color_vision_enabled():
+        return
+    p = COLOR_VISION_PALETTE
+    base.PALETTE.update({
+        "violet_950": p["primary_dark"], "plum_900": p["primary_dark"],
+        "purple_800": p["primary"], "violet_700": p["primary"],
+        "violet_600": p["tertiary"], "lilac_500": p["tertiary"],
+        "lavender_400": p["primary_soft"], "lavender_300": p["primary_soft"],
+        "lavender_200": p["panel_alt"], "lavender_100": p["panel_alt"],
+        "turquoise_700": p["secondary_dark"], "turquoise_600": p["secondary"],
+        "turquoise_500": p["secondary"], "mint_500": p["secondary"],
+        "mint_400": p["secondary"], "mint_300": p["accent"],
+        "mint_200": p["accent_soft"], "mint_100": p["accent_soft"],
+        "ink": "#17212B", "ink_soft": "#46535D", "border": p["border"],
+    })
+    base.SEMANTIC.update({
+        "primary": p["primary"], "primary_hover": p["primary_dark"],
+        "primary_soft": p["primary_soft"], "secondary": p["secondary"],
+        "secondary_hover": p["secondary_dark"], "accent": p["accent"],
+        "accent_soft": p["accent_soft"], "border": p["border"],
+    })
+    status_specs = {
+        "complete": ("#009E73", "#DDF3EA"),
+        "in_progress": ("#0072B2", "#DCECF6"),
+        "pending": ("#A66B00", "#FFF1CC"),
+        "incomplete": ("#9B4F83", "#F3E3EE"),
+        "excluded": ("#555B60", "#E8EAEC"),
+    }
+    labels = {
+        "complete": ("Completado", "Complete"),
+        "in_progress": ("En análisis", "In progress"),
+        "pending": ("Pendiente", "Pending"),
+        "incomplete": ("Incompleto", "Incomplete"),
+        "excluded": ("Excluido", "Excluded"),
+    }
+    for key, (dot, background) in status_specs.items():
+        es, en = labels[key]
+        base.RESEARCH_STATUS[key] = {
+            "label_es": es, "label_en": en, "dot": dot,
+            "background": background,
+            "foreground": readable_foreground(background),
+        }
+    base.TRACING.update({
+        "landmark": "#F0E442", "landmark_active": "#56B4E9",
+        "line_primary": "#CC79A7", "line_secondary": "#009E73",
+        "construction": "#E69F00", "label": "#FFFFFF",
+        "selection_ring": "#0072B2",
+    })
+
+
 def apply_theme(name: str, persist: bool = True) -> dict:
     if name not in THEMES:
         name = DEFAULT_THEME
@@ -268,6 +362,7 @@ def apply_theme(name: str, persist: bool = True) -> dict:
         'line_secondary': t['secondary'], 'construction': t['primary_soft'], 'label': '#FFFFFF',
         'selection_ring': t['primary'],
     })
+    _apply_color_vision_tokens()
     if persist:
         s = load_settings(); s['theme'] = name; save_settings(s)
     return t
