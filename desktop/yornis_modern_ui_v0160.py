@@ -142,7 +142,7 @@ def apply_modern_styles(root) -> bool:
     _safe_configure(
         style, "Secondary.TButton",
         font=_FONT_MEDIUM, padding=(17, 11), background=t["secondary"],
-        foreground="#FFFFFF", borderwidth=0,
+        foreground=secondary_fg, borderwidth=0,
     )
     _safe_map(style, "Secondary.TButton", background=[("pressed", t["secondary_dark"]), ("active", t["secondary_dark"])], foreground=[("!disabled", secondary_hover_fg)])
     _safe_configure(
