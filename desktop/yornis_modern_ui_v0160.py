@@ -37,7 +37,7 @@ def backend_name() -> str:
 
 
 def _tokens() -> dict:
-    return yornis_theme.THEMES[yornis_theme.current_theme_name()]
+    return yornis_theme.active_theme_tokens()
 
 
 def _safe_configure(style, name: str, **options) -> None:
