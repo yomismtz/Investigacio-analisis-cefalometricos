@@ -5,6 +5,8 @@ on:
     branches: [main, fix/individual-study-selector-2026-09-17]
     paths:
       - 'docs/**'
+      - 'desktop/assets/yom_dental_logo.png'
+      - 'desktop/assets/yom_dental_icon_source.png'
       - 'desktop/assets/yornis_logo_chunk_*.b64'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
