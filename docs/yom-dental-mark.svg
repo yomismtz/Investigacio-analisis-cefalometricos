@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t d">
-<title id="t">YOM Dental</title><desc id="d">Símbolo de alas simétricas que enmarcan un arco cefalométrico.</desc>
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#54258e"/><stop offset=".55" stop-color="#bd46aa"/><stop offset="1" stop-color="#17a8a2"/></linearGradient></defs>
-<path d="M128 35c-10 15-15 30-15 47 0 11 5 22 15 31 10-9 15-20 15-31 0-17-5-32-15-47Z" fill="url(#g)"/>
-<path d="M117 94C87 68 55 64 25 77c22 5 38 18 49 38-20-9-39-8-58 4 26 2 48 14 66 35 12 14 25 24 46 29 21-5 34-15 46-29 18-21 40-33 66-35-19-12-38-13-58-4 11-20 27-33 49-38-30-13-62-9-92 17" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M128 111v76m-31-21 31 21 31-21" fill="none" stroke="#32103f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M92 197h72" stroke="#17a8a2" stroke-width="8" stroke-linecap="round"/>
-<circle cx="128" cy="111" r="5" fill="#32103f"/>
-</svg>
