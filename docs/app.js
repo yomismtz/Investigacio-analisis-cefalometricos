@@ -45,10 +45,10 @@ const birdAudioFiles = {
 };
 
 const assistantHints = [
-  {keys:["individual","caso individual","medidas","ángulos","angulos","puntos"],text:"En Caso individual el flujo es análisis → medidas/ángulos → puntos. Yornis calcula los landmarks mínimos necesarios y conserva sólo los resultados que seleccionaste."},
+  {keys:["individual","caso individual","medidas","ángulos","angulos","puntos"],text:"En Caso individual el flujo es análisis → medidas/ángulos → puntos. YOM Dental calcula los landmarks mínimos necesarios y conserva sólo los resultados que seleccionaste."},
   {keys:["via aérea","vía aérea","airway","mcnamara"],text:"El asistente puede localizar la tabla de vía aérea, mostrar referencias de McNamara y recordarte que las edades pediátricas publicadas son 6, 8, 10 y 12 años sin interpolación."},
   {keys:["cvm","c2","c3","c4","maduración"],text:"Puede explicarte cómo revisar CVM C2–C4, localizar la guía de maduración cervical y abrir la referencia correspondiente."},
-  {keys:["lordosis","c1","c7","cervical"],text:"Puede llevarte a C1–C7, mostrar el contexto por edad/sexo disponible y recordar que Yornis no usa 35–45° como normalidad universal."},
+  {keys:["lordosis","c1","c7","cervical"],text:"Puede llevarte a C1–C7, mostrar el contexto por edad/sexo disponible y recordar que YOM Dental no usa 35–45° como normalidad universal."},
   {keys:["calibrar","calibración","escala","mm"],text:"Puede explicarte el flujo de calibración paso a paso antes de interpretar medidas lineales en milímetros."},
   {keys:["landmark","punto","marcar","trazado"],text:"Puede ayudarte a colocar, corregir y revisar landmarks, además de localizar qué puntos necesita cada medición."},
   {keys:["steiner","sna","snb","anb"],text:"Puede encontrar Steiner y sus mediciones relacionadas, además de abrir la tabla de referencia desde la ayuda."},
@@ -133,12 +133,12 @@ function assistantDemoSearch() {
   const answer = document.querySelector('#assistant-demo-answer');
   if (!input || !answer) return;
   const q = input.value.trim().toLocaleLowerCase('es');
-  if (!q) { answer.textContent = 'Escribe un tema para ver qué tipo de ayuda encontrará tu ave dentro de Yornis.'; return; }
+  if (!q) { answer.textContent = 'Escribe un tema para ver qué tipo de ayuda encontrará tu ave dentro de YOM Dental.'; return; }
   const hint = assistantHints.find(item => item.keys.some(key => q.includes(key)));
   const analysis = analyses.find(item => `${item.name} ${item.category} ${item.tag} ${item.desc}`.toLocaleLowerCase('es').includes(q));
   if (hint) answer.textContent = hint.text;
   else if (analysis) answer.textContent = `El buscador interno puede localizar ${analysis.name}: ${analysis.desc}`;
-  else answer.textContent = 'Dentro de Yornis, Ctrl+K busca el término entre guías de uso, 17 tablas de referencia y 102 mediciones. Si existe una tabla relacionada, puede abrirse directamente desde el resultado.';
+  else answer.textContent = 'Dentro de YOM Dental, Ctrl+K busca el término entre guías de uso, 17 tablas de referencia y 102 mediciones. Si existe una tabla relacionada, puede abrirse directamente desde el resultado.';
 }
 
 renderPalettes();
